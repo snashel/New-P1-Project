@@ -15,22 +15,29 @@
 // Return a standard graph we can use for testing other functions
 Graph known_graph() {
 
-    Graph return_graph;
+    Graph* return_graph = calloc(1,sizeof(Graph));
 
-    return_graph.nodeArray = calloc(7,sizeof(Node));
-    return_graph.arcArray = calloc(7*MAX_ARCS,sizeof(Arc));
+    return_graph->nodeArray = calloc(7,sizeof(Node));
+    return_graph->arcArray = calloc(7*MAX_ARCS,sizeof(Arc));
 
-    add_arc(&return_graph,0,1);
-    add_arc(&return_graph,1,2);
-    add_arc(&return_graph,2,3);
-    add_arc(&return_graph,3,2);
-    add_arc(&return_graph,1,5);
-    add_arc(&return_graph,5,4);
-    add_arc(&return_graph,4,5);
-    add_arc(&return_graph,4,2);
-    add_arc(&return_graph,6,0);
+    if (return_graph == NULL || return_graph->nodeArray == NULL || return_graph->arcArray == NULL) {
+        printf("could not allocate");
+        exit(EXIT_FAILURE);
+    }
 
-    return return_graph;
+
+    add_arc(return_graph,0,1);
+    add_arc(return_graph,1,2);
+    add_arc(return_graph,2,3);
+    add_arc(return_graph,3,2);
+    add_arc(return_graph,1,5);
+    add_arc(return_graph,5,4);
+    add_arc(return_graph,4,5);
+    add_arc(return_graph,4,2);
+    add_arc(return_graph,1,6);
+    add_arc(return_graph,6,0);
+
+    return *return_graph;
 }
 
 // Add tests here: TEST("Description", 1 == 2);
@@ -39,5 +46,11 @@ int main(void)
     Graph test_graph = known_graph();
 
     run_Tarjans_algorithm(&test_graph,7);
+
+    run_modified_Tarjans_algorithm(&test_graph,7);
+
+    run_Tarjans_algorithm(&test_graph,7);
+
+
     return 0;
 }

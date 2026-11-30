@@ -4,20 +4,13 @@ Graph* create_sc_digraph(int amountOfNodes) {
 
     Graph* digraph = calloc(1,sizeof(Graph));
 
-    if (digraph == NULL) {
-        printf("ERROR ERROR EXPLODING PC \n");
-        exit(EXIT_FAILURE);
-    }
-
     digraph->amountOfNodes = amountOfNodes;
 
     printf("creating spanning tree");
     spanning_tree(digraph, amountOfNodes);
 
     printf("making strongly connected");
-    run_Tarjans_algorithm(digraph,amountOfNodes);
-    //run_modified_Tarjans_algorithm(digraph, amountOfNodes);
-
+    run_modified_Tarjans_algorithm(digraph, amountOfNodes);
     return digraph;
 
 }
@@ -31,7 +24,6 @@ void add_arc(Graph* digraph, int nodeFrom, int nodeTo) {
     arcArray[digraph->amountOfArcs].nodeTo = &nodeArray[nodeTo];
     arcArray[digraph->amountOfArcs].nodeFrom = &nodeArray[nodeFrom];
     arcArray[digraph->amountOfArcs].length = rand()%MAX_ARC_LENGTH + 1;
-
 
     //update nodeFrom values in nodeArray
     nodeArray[nodeFrom].arcsOut[nodeArray[nodeFrom].amountArcsOut] = &arcArray[digraph->amountOfArcs];
@@ -62,11 +54,29 @@ void spanning_tree(Graph* digraph, int amountOfNodes) {
         int connectFrom;
         do {
             connectFrom = rand()%i;
-        }while (digraph->nodeArray[connectFrom].amountArcsOut-1 > MAX_ARCS );
+        }while (digraph->nodeArray[connectFrom].amountArcsOut-2 > MAX_ARCS );
 
         add_arc(digraph,connectFrom,i);
 
     }
+}
+
+void run_Tarjans_algorithm(Graph* digraph, int amountOfNodes) {
+
+    int* startTime = calloc(amountOfNodes,sizeof(int));
+    int* low = calloc(amountOfNodes,sizeof(int));
+    int* stack = calloc(amountOfNodes,sizeof(int));
+    bool* inStack = calloc(amountOfNodes,sizeof(bool));
+
+    int globalStartTime = 0;
+    int stackIndex = 0;
+
+    if (startTime == NULL || low == NULL || stack == NULL || inStack == NULL) {
+        printf("could not allocate");
+        exit(EXIT_FAILURE);
+    }
+
+    Tarjans_algorithm(digraph,startTime,low,stack,inStack,&stackIndex,&globalStartTime,0);
 }
 
 void Tarjans_algorithm(Graph* digraph,int* startTime,int* low,int* Stack, bool* inStack, int* stackIndex, int* globalStartTime, int currentNode_index) {
@@ -81,7 +91,7 @@ void Tarjans_algorithm(Graph* digraph,int* startTime,int* low,int* Stack, bool* 
 
 
     for (int i = 0; i < digraph->nodeArray[currentNode_index].amountArcsOut;i++) {
-        int nextNodeIndex = (digraph->nodeArray[currentNode_index].arcsOut[i]->nodeTo - digraph->nodeArray) / sizeof(Node);
+        int nextNodeIndex = (digraph->nodeArray[currentNode_index].arcsOut[i]->nodeTo - digraph->nodeArray);
 
         if (startTime[nextNodeIndex] == 0) {
             Tarjans_algorithm(digraph,startTime,low,Stack,inStack,stackIndex,globalStartTime,nextNodeIndex);
@@ -103,41 +113,69 @@ void Tarjans_algorithm(Graph* digraph,int* startTime,int* low,int* Stack, bool* 
             printf("%d, ", x);
 
             if (x == currentNode_index) {
-                printf("were in a scc\n");
+                printf("\n");
                 break;
             }
         }
 }
 
-void run_Tarjans_algorithm(Graph* digraph, int amountOfNodes) {
+void run_modified_Tarjans_algorithm(Graph* digraph, int amountOfNodes) {
 
     int* startTime = calloc(amountOfNodes,sizeof(int));
+    int* inverseStartTime = calloc(amountOfNodes,sizeof(int));
     int* low = calloc(amountOfNodes,sizeof(int));
-    int* stack = calloc(amountOfNodes,sizeof(int));
-    bool* inStack = calloc(amountOfNodes,sizeof(bool));
 
     int globalStartTime = 0;
-    int stackIndex = 0;
 
-    if (startTime == NULL) {
+    if (startTime == NULL || inverseStartTime == NULL || low == NULL) {
         printf("could not allocate");
         exit(EXIT_FAILURE);
     }
 
-    if (low == NULL) {
-        printf("could not allocate");
-        exit(EXIT_FAILURE);
-    }
-
-    if (stack == NULL) {
-        printf("could not allocate");
-        exit(EXIT_FAILURE);
-    }
-
-    if (inStack == NULL) {
-        printf("could not allocate");
-        exit(EXIT_FAILURE);
-    }
-
-    Tarjans_algorithm(digraph,startTime,low,stack,inStack,&stackIndex,&globalStartTime,0);
+    modified_Tarjans_algorithm(digraph,startTime,inverseStartTime,low,&globalStartTime,0);
 }
+
+void modified_Tarjans_algorithm(Graph* digraph,int* startTime,int* inverseStarttime,int* low, int* globalStartTime, int currentNode_index) {
+
+    (*globalStartTime)++;
+    startTime[currentNode_index] = *globalStartTime;
+    low[currentNode_index] = startTime[currentNode_index];
+
+    inverseStarttime[*globalStartTime] = currentNode_index;
+
+    for (int i = 0; i < digraph->nodeArray[currentNode_index].amountArcsOut;i++) {
+        int nextNodeIndex = (digraph->nodeArray[currentNode_index].arcsOut[i]->nodeTo - digraph->nodeArray);
+
+        if (startTime[nextNodeIndex] == 0) {
+            modified_Tarjans_algorithm(digraph,startTime,inverseStarttime,low,globalStartTime,nextNodeIndex);
+            low[currentNode_index] = fmin(low[currentNode_index],low[nextNodeIndex]);
+        }
+        low[currentNode_index] = fmin(low[currentNode_index],startTime[nextNodeIndex]);
+
+    }
+
+    if (low[currentNode_index] == startTime[currentNode_index]) {
+
+        int random_value = rand() % (((*globalStartTime) - startTime[currentNode_index])+1);
+
+        int x,y;
+
+        do {
+            x = startTime[currentNode_index] + random_value;
+        }while (digraph->nodeArray[inverseStarttime[x]].amountArcsOut == MAX_ARCS);
+
+        do {
+            y = rand() % startTime[currentNode_index];
+        }while (digraph->nodeArray[inverseStarttime[y]].amountArcsIn == MAX_ARCS);
+
+        add_arc(digraph,inverseStarttime[x],inverseStarttime[y]);
+
+        low[currentNode_index] = y;
+
+    }
+
+
+}
+
+
+
