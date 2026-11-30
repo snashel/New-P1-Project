@@ -29,10 +29,10 @@ void edmondJohnson(Graph stronglyConnectedDigraph) {
         //Perform eulerian tour
     }
     else {
-        circulation_problem(stronglyConnectedDigraph);
-        int* eulerianTour = malloc(sizeof(int) * eulerianTourLength(stronglyConnectedDigraph));
+        circulation_problem(stronglyConnectedDigraph, positiveDegreeNodes, negativeDegreeNodes, oddOutDegreeNodeAmount, oddInDegreeNodeAmount);
+        //int* eulerianTour = malloc(sizeof(int) * eulerianTourLength(stronglyConnectedDigraph));
         //eulerianTour = eulerian_tour(stronglyConnectedDigraph, &totalLength); Perform eulerian tour
-        free(eulerianTour);
+        //free(eulerianTour);
     }
 
     free(positiveDegreeNodes);
@@ -103,6 +103,61 @@ int eulerianTourLength(Graph digraph) {
     return totalFlow;
 }
 
-void circulation_problem(Graph stronglyConnectedDigraph) {
+Node* oddNode(Node** oddDegreeNodeArray, int arraySize) {
+    int amountIn = 0, amountOut = 0;
+
+    for (int i = 0; i < arraySize; i++) {
+        for (int j = 0; j < oddDegreeNodeArray[i]->amountArcsIn; j++) {
+            amountIn += oddDegreeNodeArray[i]->arcsIn[i]->flow;
+        }
+        for (int j = 0; j < oddDegreeNodeArray[i]->amountArcsOut; j++) {
+            amountOut += oddDegreeNodeArray[i]->arcsOut[i]->flow;
+        }
+        if (amountIn == amountOut) {
+            continue;
+        }
+        else {
+            return oddDegreeNodeArray[i];
+        }
+    }
+
+    return NULL;
+}
+
+void circulation_problem(Graph stronglyConnectedDigraph, Node** positiveDegreeNodes, Node** negativeDegreeNodes, int oddOutDegreeNodeAmount, int oddInDegreeNodeAmount) {
+    Node *currentPositiveNode, *currentNegativeNode;
+    Arc** shortestPath;
+    int shortestPathSize;
+
+    while (1) {
+        // Use the two arrays to send
+        currentPositiveNode = oddNode(positiveDegreeNodes, oddInDegreeNodeAmount);
+        if (currentPositiveNode == NULL) {
+            printf("All positive degree nodes are now balanced \n");
+        }
+
+        currentNegativeNode = oddNode(negativeDegreeNodes, oddOutDegreeNodeAmount);
+        if (currentPositiveNode == NULL) {
+            printf("All negative degree nodes are now balanced \n");
+        }
+
+        // Check if all nodes now are balanced
+        if (currentPositiveNode == NULL && currentNegativeNode == NULL) {
+            printf("ALL NODES ARE BALANCED");
+            break;
+        }
+
+        // Call dijkstra for shortest path
+        shortestPath = dijkstraEJ(currentPositiveNode, currentNegativeNode, &shortestPathSize);
+
+        // Add flow to each arc in path
+        for (int i = 0; i < shortestPathSize; i++) {
+            shortestPath[i]->flow++;
+        }
+    }
+
+
+
+
 
 }
