@@ -1,14 +1,14 @@
 #ifndef P1_FUNCTIONS_H
 #define P1_FUNCTIONS_H
 
-
-
 #define MAX_ARCS 4
+#define MAX_ARC_LENGTH 50
 
 #include <stdbool.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <time.h>
+#include <math.h>
 
 typedef struct node Node;
 typedef struct arc Arc;
@@ -26,7 +26,6 @@ struct node {
     Arc* arcsOut[MAX_ARCS];
     short balance;
     unsigned short distFromSrc;
-    short yaxP;
     unsigned short amountArcsIn;
     unsigned short amountArcsOut;
     bool isUsedInTree;
