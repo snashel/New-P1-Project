@@ -44,7 +44,8 @@ void edmondJohnson(Graph stronglyConnectedDigraph) {
  * @param digraph Directed graph with access to each node and the following in and out arcs
  * @param positiveDegreeNodes Array which gets updated with all nodes that has more arcs in
  * @param negativeDegreeNodes Array which gets updated with all nodes that has more arcs out
- * @param oddDegreeNodeAmount Amount of nodes with oddDegree for one of the types (as they would be the same)
+ * @param oddInDegreeNodeAmount Amount of nodes with higher in degree than out degree
+ * @param oddOutDegreeNodeAmount Amount of nodes with higher out degree than in degree
  * @return If the digraph is of even-degree: return true, else false
  */
 bool isEvenDegree(Graph digraph, Node **positiveDegreeNodes, Node **negativeDegreeNodes, int *oddInDegreeNodeAmount,
@@ -57,7 +58,7 @@ bool isEvenDegree(Graph digraph, Node **positiveDegreeNodes, Node **negativeDegr
         }
     }
 
-    if (*oddOutDegreeNodeAmount == 0 && *oddInDegreeNodeAmount) {
+    if (*oddOutDegreeNodeAmount == 0 && *oddInDegreeNodeAmount == 0) {
         return true;
     }
 
