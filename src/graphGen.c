@@ -11,9 +11,6 @@ Graph* create_sc_digraph(int amountOfNodes) {
 
     digraph->amountOfNodes = amountOfNodes;
 
-    digraph->nodeArray = calloc(amountOfNodes,sizeof(Node));
-    digraph->arcArray = calloc(amountOfNodes*MAX_ARCS,sizeof(Arc));
-
     printf("creating spanning tree");
     spanning_tree(digraph, amountOfNodes);
 
@@ -29,12 +26,6 @@ void add_arc(Graph* digraph, int nodeFrom, int nodeTo) {
 
     Node* nodeArray = digraph->nodeArray;
     Arc* arcArray = digraph->arcArray;
-
-    //update node_array_values
-
-    nodeArray[nodeTo] =
-
-
 
     //update arc values
     arcArray[digraph->amountOfArcs].nodeTo = &nodeArray[nodeTo];
@@ -73,7 +64,7 @@ void spanning_tree(Graph* digraph, int amountOfNodes) {
             connectFrom = rand()%i;
         }while (digraph->nodeArray[connectFrom].amountArcsOut-1 > MAX_ARCS );
 
-        add_arc(digraph,i,connectFrom);
+        add_arc(digraph,connectFrom,i);
 
     }
 }
@@ -89,8 +80,10 @@ void Tarjans_algorithm(Graph* digraph,int* startTime,int* low,int* Stack, bool* 
     (*stackIndex)++;
 
 
-    for (int i = 0; i < digraph->nodeArray[currentNode_index].amountArcsOut;i++) {
-        int nextNodeIndex = (digraph->nodeArray[currentNode_index].arcsOut[i]->nodeTo - digraph->nodeArray) / sizeof(Node);
+    int lengthies = digraph->nodeArray[currentNode_index].amountArcsOut;
+
+    for (int i = 0; i < lengthies;i++) {
+        int nextNodeIndex = (digraph->nodeArray[currentNode_index].arcsOut[i]->nodeTo - digraph->nodeArray);
 
         if (startTime[nextNodeIndex] == 0) {
             Tarjans_algorithm(digraph,startTime,low,Stack,inStack,stackIndex,globalStartTime,nextNodeIndex);
@@ -99,10 +92,11 @@ void Tarjans_algorithm(Graph* digraph,int* startTime,int* low,int* Stack, bool* 
         else if (inStack[nextNodeIndex]) {
             low[currentNode_index] = fmin(low[currentNode_index],startTime[nextNodeIndex]);
         }
+    }
 
         while (low[currentNode_index] == startTime[currentNode_index]) {
 
-            stackIndex--;
+            (*stackIndex)--;
 
             int x = Stack[*stackIndex];
             Stack[*stackIndex] = 0;
@@ -115,7 +109,6 @@ void Tarjans_algorithm(Graph* digraph,int* startTime,int* low,int* Stack, bool* 
                 break;
             }
         }
-    }
 }
 
 void run_Tarjans_algorithm(Graph* digraph, int amountOfNodes) {

@@ -4,7 +4,7 @@
 
 Graph* known_graph() {
 
-    Graph return_graph[7];
+    Graph* return_graph = calloc(1,sizeof(Graph));
 
     return_graph->nodeArray = calloc(7,sizeof(Node));
     return_graph->arcArray = calloc(7*MAX_ARCS,sizeof(Arc));
@@ -17,8 +17,8 @@ Graph* known_graph() {
     add_arc(return_graph,5,4);
     add_arc(return_graph,4,5);
     add_arc(return_graph,4,2);
+    add_arc(return_graph,1,6);
     add_arc(return_graph,6,0);
-    add_arc(return_graph,6,5);
 
     return return_graph;
 }
