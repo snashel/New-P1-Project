@@ -31,7 +31,6 @@ Graph known_graph() {
     add_arc(&return_graph,4,5);
     add_arc(&return_graph,4,2);
     add_arc(&return_graph,6,0);
-    add_arc(&return_graph,6,5);
 
     return return_graph;
 }

@@ -8,14 +8,14 @@ void edmondJohnson(Graph stronglyConnectedDigraph) {
     int totalLength;
 
     // Creates two arrays for all nodes with positive or negative degree of arcs
-    Node** positiveDegreeNodes = malloc(sizeof(Node*) * stronglyConnectedDigraph.amountOfNodes);
+    Node **positiveDegreeNodes = malloc(sizeof(Node *) * stronglyConnectedDigraph.amountOfNodes);
     if (positiveDegreeNodes == NULL) {
         printf("Not enough memory for allocation of positive degree nodes array");
         exit(EXIT_FAILURE);
     }
     int oddInDegreeNodeAmount = 0;
 
-    Node** negativeDegreeNodes = malloc(sizeof(Node*) * stronglyConnectedDigraph.amountOfNodes);
+    Node **negativeDegreeNodes = malloc(sizeof(Node *) * stronglyConnectedDigraph.amountOfNodes);
     if (negativeDegreeNodes == NULL) {
         printf("Not enough memory for allocation of negative degree nodes array");
         exit(EXIT_FAILURE);
@@ -24,12 +24,12 @@ void edmondJohnson(Graph stronglyConnectedDigraph) {
 
 
     //Check if the graph is of even degree (the same amount of in- and outdegree arcs for each node)
-    if (isEvenDegree(stronglyConnectedDigraph, negativeDegreeNodes, positiveDegreeNodes, &oddOutDegreeNodeAmount, &oddInDegreeNodeAmount)) {
+    if (isEvenDegree(stronglyConnectedDigraph, positiveDegreeNodes, negativeDegreeNodes, &oddInDegreeNodeAmount,
+                     &oddOutDegreeNodeAmount)) {
         setFlowToOne(stronglyConnectedDigraph);
         //Perform eulerian tour
-    }
-    else {
-        circulation_problem(stronglyConnectedDigraph, positiveDegreeNodes, negativeDegreeNodes, oddOutDegreeNodeAmount, oddInDegreeNodeAmount);
+    } else {
+        circulation_problem(positiveDegreeNodes, negativeDegreeNodes, oddInDegreeNodeAmount, oddOutDegreeNodeAmount);
         //int* eulerianTour = malloc(sizeof(int) * eulerianTourLength(stronglyConnectedDigraph));
         //eulerianTour = eulerian_tour(stronglyConnectedDigraph, &totalLength); Perform eulerian tour
         //free(eulerianTour);
@@ -47,12 +47,12 @@ void edmondJohnson(Graph stronglyConnectedDigraph) {
  * @param oddDegreeNodeAmount Amount of nodes with oddDegree for one of the types (as they would be the same)
  * @return If the digraph is of even-degree: return true, else false
  */
-bool isEvenDegree(Graph digraph, Node** negativeDegreeNodes, Node** positiveDegreeNodes, int* oddOutDegreeNodeAmount, int* oddInDegreeNodeAmount) {
+bool isEvenDegree(Graph digraph, Node **positiveDegreeNodes, Node **negativeDegreeNodes, int *oddInDegreeNodeAmount,
+                  int *oddOutDegreeNodeAmount) {
     for (int i = 0; i < digraph.amountOfNodes; i++) {
         if (digraph.nodeArray[i].amountArcsIn - digraph.nodeArray[i].amountArcsOut < 0) {
             negativeDegreeNodes[*oddOutDegreeNodeAmount++] = &digraph.nodeArray[i];
-        }
-        else if (digraph.nodeArray[i].amountArcsIn - digraph.nodeArray[i].amountArcsOut > 0) {
+        } else if (digraph.nodeArray[i].amountArcsIn - digraph.nodeArray[i].amountArcsOut > 0) {
             positiveDegreeNodes[*oddInDegreeNodeAmount++] = &digraph.nodeArray[i];
         }
     }
@@ -62,15 +62,15 @@ bool isEvenDegree(Graph digraph, Node** negativeDegreeNodes, Node** positiveDegr
     }
 
     //Realloc memory to match correct one
-    Node** tempReallocArray;
-    tempReallocArray = realloc(negativeDegreeNodes, sizeof(Node*) * *oddOutDegreeNodeAmount);
+    Node **tempReallocArray;
+    tempReallocArray = realloc(negativeDegreeNodes, sizeof(Node *) * *oddOutDegreeNodeAmount);
     if (tempReallocArray == NULL) {
         printf("Not enough memory for reallocation of negative degree nodes array");
         exit(EXIT_FAILURE);
     }
     negativeDegreeNodes = tempReallocArray;
 
-    tempReallocArray = realloc(positiveDegreeNodes, sizeof(Node*) * *oddInDegreeNodeAmount);
+    tempReallocArray = realloc(positiveDegreeNodes, sizeof(Node *) * *oddInDegreeNodeAmount);
     if (tempReallocArray == NULL) {
         printf("Not enough memory for reallocation of positive degree nodes array");
         exit(EXIT_FAILURE);
@@ -103,7 +103,13 @@ int eulerianTourLength(Graph digraph) {
     return totalFlow;
 }
 
-Node* oddNode(Node** oddDegreeNodeArray, int arraySize) {
+/**
+ * Finds an unbalanced node from a odd degree node array
+ * @param oddDegreeNodeArray An array that contains nodes with an odd degree
+ * @param arraySize The size of the oddDegreeNodeArray
+ * @return An unbalanced node from the array, or NULL
+ */
+Node *oddNode(Node **oddDegreeNodeArray, int arraySize) {
     int amountIn = 0, amountOut = 0;
 
     for (int i = 0; i < arraySize; i++) {
@@ -115,8 +121,7 @@ Node* oddNode(Node** oddDegreeNodeArray, int arraySize) {
         }
         if (amountIn == amountOut) {
             continue;
-        }
-        else {
+        } else {
             return oddDegreeNodeArray[i];
         }
     }
@@ -124,9 +129,17 @@ Node* oddNode(Node** oddDegreeNodeArray, int arraySize) {
     return NULL;
 }
 
-void circulation_problem(Graph stronglyConnectedDigraph, Node** positiveDegreeNodes, Node** negativeDegreeNodes, int oddOutDegreeNodeAmount, int oddInDegreeNodeAmount) {
+/**
+ * Adds flow between pairings of all the odd degree nodes
+ * @param positiveDegreeNodes array of node pointers for nodes with a higher in degree than out degree
+ * @param negativeDegreeNodes array of node pointers for nodes with a higher out degree than in degree
+ * @param oddInDegreeNodeAmount amount of nodes in positiveDegreeNodes array
+ * @param oddOutDegreeNodeAmount amount of nodes in negativeDegreeNodes array
+ */
+void circulation_problem(Node **positiveDegreeNodes, Node **negativeDegreeNodes, int oddInDegreeNodeAmount,
+                         int oddOutDegreeNodeAmount) {
     Node *currentPositiveNode, *currentNegativeNode;
-    Arc** shortestPath;
+    Arc **shortestPath;
     int shortestPathSize;
 
     while (1) {
@@ -155,9 +168,4 @@ void circulation_problem(Graph stronglyConnectedDigraph, Node** positiveDegreeNo
             shortestPath[i]->flow++;
         }
     }
-
-
-
-
-
 }
