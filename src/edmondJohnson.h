@@ -5,9 +5,9 @@
 #include "dijkstra.h"
 
 void edmondJohnson(Graph stronglyConnectedDigraph);
-bool isEvenDegree(Graph digraph, Node** negativeDegreeNodes, Node** positiveDegreeNodes, int* oddOutDegreeNodeAmount, int* oddInDegreeNodeAmount);
+bool isEvenDegree(Graph digraph, Node** positiveDegreeNodes, Node** negativeDegreeNodes, int* oddInDegreeNodeAmount, int* oddOutDegreeNodeAmount);
 void setFlowToOne(Graph digraph);
-void circulation_problem(Graph stronglyConnectedDigraph, Node** positiveDegreeNodes, Node** negativeDegreeNodes, int oddOutDegreeNodeAmount, int oddInDegreeNodeAmount);
+void circulation_problem(Node** positiveDegreeNodes, Node** negativeDegreeNodes, int oddInDegreeNodeAmount, int oddOutDegreeNodeAmount);
 int eulerianTourLength(Graph digraph);
 
 
