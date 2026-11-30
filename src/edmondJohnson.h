@@ -4,7 +4,7 @@
 #include <functions.h>
 
 void edmondJohnson(Graph stronglyConnectedDigraph);
-bool isEvenDegree(Graph digraph, Node** positiveDegreeNodes, Node** negativeDegreeNodes, int* oddDegreeNodeAmount);
+bool isEvenDegree(Graph digraph, Node** negativeDegreeNodes, Node** positiveDegreeNodes, int* oddOutDegreeNodeAmount, int* oddInDegreeNodeAmount);
 void setFlowToOne(Graph digraph);
 void circulation_problem(Graph stronglyConnectedDigraph);
 int eulerianTourLength(Graph digraph);
