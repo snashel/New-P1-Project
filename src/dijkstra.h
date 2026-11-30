@@ -1,4 +1,5 @@
-#ifndef P1_DIJKSTRA_H
-#define P1_DIJKSTRA_H
+#pragma once
 
-#endif //P1_DIJKSTRA_H
+
+#include "functions.h"
+
