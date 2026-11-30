@@ -1,7 +1,7 @@
 #include "yaxiong.h"
 #include "dijkstra.h"
 
-# define MAX_ARCS 100 // TODO: Replace with actual variable
+# define MAX_ARCS_IN_GRAPH 100 // TODO: Replace with actual variable
 
 void yaxiong(Graph graph){
     // Step 1: Set initial solution
@@ -17,7 +17,7 @@ void yaxiong(Graph graph){
     while (currArc.flow == 0) {
         // Step 3: Form cycle and change flow
         // Get shortest path from s to t
-        Arc* path[MAX_ARCS];
+        Arc* path[MAX_ARCS_IN_GRAPH];
         int pathSize = dijkstra(path);
         // Cycle created by shortestPath(s,t) + (t,s)
 
