@@ -1,6 +1,7 @@
 #include "graphGen.h"
+#define MAX_ATTEMPTS 20
 
-Graph create_sc_digraph(int amountOfNodes) {
+Graph create_sc_digraph(int amountOfNodes, int amountOfArcs) {
     // create graph with empty places
     Graph *digraph = calloc(1, sizeof(Graph));
 
@@ -23,6 +24,10 @@ Graph create_sc_digraph(int amountOfNodes) {
     //add this if graph is not strongly connected
     //printf("test if graph is sc\n");
     //run_Tarjans_algorithm(digraph, amountOfNodes);
+
+
+    printf("adding random arcs");
+    add_random_arcs(digraph,amountOfNodes,amountOfArcs);
 
     return *digraph;
 }
@@ -213,3 +218,35 @@ void modified_Tarjans_algorithm(Graph *digraph, int *startTime, int *inverseStar
         low[currentNode_index] = y;
     }
 }
+
+void add_random_arcs(Graph *digraph,int amountOfNodes, int amountOfArcs) {
+
+    int randomNodeFrom,randomNodeTo;
+
+    //grabs a random nodefrom and nodeto with free slots
+    //if none is found after MAX_ATTEMPTS quit
+
+    for (int i = 0; i < amountOfArcs;i++) {
+
+        int stopCounter = 0;
+
+        do {
+            randomNodeFrom = rand()%amountOfNodes;
+            stopCounter++;
+        }while (digraph->nodeArray[randomNodeFrom].amountArcsOut == MAX_ARCS && stopCounter < MAX_ATTEMPTS);
+
+        do {
+            randomNodeTo = rand()%amountOfNodes;
+            stopCounter++;
+        }while ((digraph->nodeArray[randomNodeTo].amountArcsIn == MAX_ARCS || randomNodeFrom == randomNodeTo) &&  stopCounter < MAX_ATTEMPTS);
+
+        if (stopCounter == MAX_ATTEMPTS) {
+            break;
+        }
+
+        add_arc(digraph,randomNodeFrom,randomNodeTo);
+    }
+
+
+}
+
