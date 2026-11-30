@@ -49,6 +49,8 @@ int main(void)
 
     run_Tarjans_algorithm(&test_graph,7);
 
+    create_sc_digraph(100,500);
+
     // DIJKSTRA
 
     // EDMOND JOHNSON
