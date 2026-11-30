@@ -8,9 +8,9 @@ void yaxiong(Graph graph){
     }
 
     // Initial arc (s,t), doesn't matter which since all are unfeasible.
-    Arc currArc = graph.arcArray[0];
+    Arc* currArcPtr = &graph.arcArray[0];
     // Step 2: Check status of arcs (in while loop condition)
-    while (currArc.flow == 0) {
+    while (currArcPtr->flow == 0) {
         // Step 3: Form cycle and change flow
         // Get shortest path from s to t
         Arc* path[graph.amountOfArcs];
@@ -19,9 +19,9 @@ void yaxiong(Graph graph){
 
         // Change flow for each arc in cycle. +1 flow if arc follows direction of (t,s), -1 flow if not
         // currArc gets +1 flow always
-        currArc.flow++;
+        currArcPtr->flow++;
         // Change flow for rest of the arcs in cycle
-        Node* previousNodePtr = currArc.nodeTo;
+        Node* previousNodePtr = currArcPtr->nodeTo;
         for (int i = 0; i < pathSize; i++){
             // If the arc goes FROM the previous node, it follows the directions of (t,s)
             if (path[i]->nodeFrom == previousNodePtr){
@@ -41,34 +41,34 @@ void yaxiong(Graph graph){
         }
 
         // Step 4: Calculate arc values
-        Arc unfeasibleArc;
+        Arc* unfeasibleArcPtr;
         for (int i = 0; i < graph.amountOfArcs; i++){
-            Arc iterArc = graph.arcArray[i];
+            Arc* iterArc = &graph.arcArray[i];
             // R(i,j) = min{d(i), d(t)} + R(i, j) - min{d(j), d(t)};
-            int iDelta = fmin(iterArc.nodeFrom->distFromSrc, currArc.nodeFrom->distFromSrc);
-            int jDelta = fmin(iterArc.nodeTo->distFromSrc, currArc.nodeFrom->distFromSrc);
-            iterArc.yaxR = iDelta + iterArc.yaxR - jDelta;
+            int iDelta = fmin(iterArc->nodeFrom->distFromSrc, currArcPtr->nodeFrom->distFromSrc);
+            int jDelta = fmin(iterArc->nodeTo->distFromSrc, currArcPtr->nodeFrom->distFromSrc);
+            iterArc->yaxR = iDelta + iterArc->yaxR - jDelta;
 
             // Adjust weight according to flow
-            switch (iterArc.flow)
+            switch (iterArc->flow)
             {
             case 0:
-                iterArc.yaxWeight = 0;
-                iterArc.residualWeight = false;
+                iterArc->yaxWeight = 0;
+                iterArc->residualWeight = false;
                 // Save an unfeasible arc for later
-                unfeasibleArc = iterArc;
+                unfeasibleArcPtr = iterArc;
                 break;
             case 1:
-                iterArc.yaxWeight = iterArc.yaxR;
-                iterArc.residualWeight = false;
+                iterArc->yaxWeight = iterArc->yaxR;
+                iterArc->residualWeight = false;
                 break;
             default:
-                iterArc.yaxWeight = 0;
-                iterArc.residualWeight = true;
+                iterArc->yaxWeight = 0;
+                iterArc->residualWeight = true;
                 break;
             }
         }
         // Also part of step 2, pick new unfeasible arc
-        currArc = unfeasibleArc;
+        currArcPtr = unfeasibleArcPtr;
     }
 }
