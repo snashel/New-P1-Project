@@ -23,6 +23,49 @@ int dijkstra(Graph *graph, Arc **path, Node *nodeFrom, Node *nodeTo, bool direct
     else if (!directional) ejDijkstra(graph, nodeFrom->id, nodeTo->id, foundPath);
 
     
+    int currentNode = graph->nodeArray[nodeTo->id].id;
+
+    while (foundPath[currentNode] != NULL) {
+        
+        Arc* arcUsed = arcUsedToReachNode[currentNode->id];
+
+        if (arcUsed->nodeTo == currentNode) {
+            currentNode = arcUsed->nodeFrom;
+        } else {
+            currentNode = arcUsed->nodeTo;
+        }
+
+        amountOfArcsOnPath++;
+    }
+
+    if (amountOfArcsOnPath == 0) {
+        return true;   /* target is the source, or unreachable */
+    }
+
+
+    path->arcs = malloc(amountOfArcsOnPath * sizeof(Arc*));
+
+    if (path->arcs == NULL) {
+        return false;
+    }
+
+    path->amountOfArcs = amountOfArcsOnPath;
+
+
+    /* pass 2: fill the array from the back, so it ends up in source -> target order */
+    currentNode = &graph->nodeArray[targetNodeId];
+
+    for (int slot = amountOfArcsOnPath - 1; slot >= 0; slot--) {
+        Arc* arcUsed = arcUsedToReachNode[currentNode->id];
+
+        path->arcs[slot] = arcUsed;
+
+        if (arcUsed->nodeTo == currentNode) {
+            currentNode = arcUsed->nodeFrom;
+        } else {
+            currentNode = arcUsed->nodeTo;
+        }
+    }
 
     return pathLength;
 }
