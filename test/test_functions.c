@@ -1,4 +1,5 @@
 #include "functions.h"
+#include "yaxiong.h"
 
 // Define testing framework
 #define TEST(description, condition) do { \
@@ -43,6 +44,27 @@ Graph known_graph() {
 // Add tests here: TEST("Description", 1 == 2);
 int main(void)
 {
+    // GRAPH GENERATION
+    Graph test_graph = known_graph();
+
+    run_Tarjans_algorithm(&test_graph,7);
+
+    // DIJKSTRA
+
+    // EDMOND JOHNSON
+
+    // YAXIONG
+    Graph graph = known_graph();
+    yaxiong(graph);
+
+        // Test if all arcs have flow
+    for(int i = 0; i < graph.amountOfArcs; i++){
+        char msg[20];
+        sprintf(msg, "Arc %d has flow", i);
+        TEST(msg, graph.arcArray[i].flow > 0);
+    }
+
+    // EULER TOUR
 
     return 0;
 }
