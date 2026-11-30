@@ -43,14 +43,6 @@ Graph known_graph() {
 // Add tests here: TEST("Description", 1 == 2);
 int main(void)
 {
-    Graph test_graph = known_graph();
-
-    run_Tarjans_algorithm(&test_graph,7);
-
-    run_modified_Tarjans_algorithm(&test_graph,7);
-
-    run_Tarjans_algorithm(&test_graph,7);
-
 
     return 0;
 }
