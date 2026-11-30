@@ -34,7 +34,6 @@ void add_arc(Graph* digraph, int nodeFrom, int nodeTo) {
 
 
 
-
     //update arc values
     arcArray[digraph->amountOfArcs].nodeTo = &nodeArray[nodeTo];
     arcArray[digraph->amountOfArcs].nodeFrom = &nodeArray[nodeFrom];
