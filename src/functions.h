@@ -1,9 +1,8 @@
 #ifndef P1_FUNCTIONS_H
 #define P1_FUNCTIONS_H
 
-
-
 #define MAX_ARCS 4
+#define MAX_ARC_LENGTH 50
 
 #include <stdbool.h>
 #include <stdio.h>
