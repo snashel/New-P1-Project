@@ -4,5 +4,6 @@
 #include "functions.h"
 
 int dijkstra(Arc* path[]);
+Arc** dijkstraEJ(Node* startNode, Node* endNode, int* shortestPathSize);
 
 #endif //P1_DIJKSTRA_H

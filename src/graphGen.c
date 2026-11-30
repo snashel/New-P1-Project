@@ -80,10 +80,8 @@ void Tarjans_algorithm(Graph* digraph,int* startTime,int* low,int* Stack, bool* 
     (*stackIndex)++;
 
 
-    int lengthies = digraph->nodeArray[currentNode_index].amountArcsOut;
-
-    for (int i = 0; i < lengthies;i++) {
-        int nextNodeIndex = (digraph->nodeArray[currentNode_index].arcsOut[i]->nodeTo - digraph->nodeArray);
+    for (int i = 0; i < digraph->nodeArray[currentNode_index].amountArcsOut;i++) {
+        int nextNodeIndex = (digraph->nodeArray[currentNode_index].arcsOut[i]->nodeTo - digraph->nodeArray) / sizeof(Node);
 
         if (startTime[nextNodeIndex] == 0) {
             Tarjans_algorithm(digraph,startTime,low,Stack,inStack,stackIndex,globalStartTime,nextNodeIndex);
