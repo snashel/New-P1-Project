@@ -3,3 +3,8 @@
 //
 
 #include "dijkstra.h"
+
+int dijkstra(Arc* path[]){
+}
+Arc** dijkstraEJ(Node* startNode, Node* endNode, int* shortestPathSize){
+}
