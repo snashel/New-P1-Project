@@ -32,8 +32,6 @@ void add_arc(Graph* digraph, int nodeFrom, int nodeTo) {
 
     //update node_array_values
 
-    nodeArray[nodeTo] =
-
 
 
     //update arc values
