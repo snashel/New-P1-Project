@@ -105,7 +105,7 @@ void edmond_johnson(Graph stronglyConnectedDigraph) {
         set_flow_to_one(stronglyConnectedDigraph);
         //Perform eulerian tour
     } else {
-        circulation_problem(positiveDegreeNodes, negativeDegreeNodes, oddInDegreeNodeAmount, oddOutDegreeNodeAmount);
+        circulation_problem(stronglyConnectedDigraph, positiveDegreeNodes, negativeDegreeNodes, oddInDegreeNodeAmount, oddOutDegreeNodeAmount);
         //int* eulerianTour = malloc(sizeof(int) * eulerianTourLength(stronglyConnectedDigraph));
         //eulerianTour = eulerian_tour(stronglyConnectedDigraph, &totalLength); Perform eulerian tour
         //free(eulerianTour);
@@ -143,16 +143,16 @@ Node *odd_node(Node **oddDegreeNodeArray, int arraySize) {
 
 /**
  * Adds flow between pairings of all the odd degree nodes
+ * @param stronglyConnectedDigraph the graph structure with nodes and arcs
  * @param positiveDegreeNodes array of node pointers for nodes with a higher in degree than out degree
  * @param negativeDegreeNodes array of node pointers for nodes with a higher out degree than in degree
  * @param oddInDegreeNodeAmount amount of nodes in positiveDegreeNodes array
  * @param oddOutDegreeNodeAmount amount of nodes in negativeDegreeNodes array
  */
-void circulation_problem(Node **positiveDegreeNodes, Node **negativeDegreeNodes, int oddInDegreeNodeAmount,
-                         int oddOutDegreeNodeAmount) {
+void circulation_problem(Graph stronglyConnectedDigraph, Node **positiveDegreeNodes, Node **negativeDegreeNodes,
+                         int oddInDegreeNodeAmount, int oddOutDegreeNodeAmount) {
+                             
     Node *currentPositiveNode, *currentNegativeNode;
-    Arc **shortestPath;
-    int shortestPathSize;
 
     while (1) {
         // Use the two arrays to send
@@ -171,9 +171,13 @@ void circulation_problem(Node **positiveDegreeNodes, Node **negativeDegreeNodes,
             printf("ALL NODES ARE BALANCED");
             break;
         }
-
-        // Call dijkstra for shortest path
-        shortestPath = dijkstraEJ(currentPositiveNode, currentNegativeNode, &shortestPathSize);
+        
+        
+        
+        // Call dijkstra for shortest path, create array of pointers to arcs used, directional
+        Arc *shortestPath[stronglyConnectedDigraph.amountOfNodes];
+        int shortestPathSize = dijkstra(&stronglyConnectedDigraph, shortestPath, 
+                                        currentPositiveNode, currentNegativeNode, true);
 
         // Add flow to each arc in path
         for (int i = 0; i < shortestPathSize; i++) {
