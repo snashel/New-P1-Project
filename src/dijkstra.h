@@ -1,9 +1,6 @@
-#ifndef P1_DIJKSTRA_H
-#define P1_DIJKSTRA_H
+#pragma once
+
 
 #include "functions.h"
 
-int dijkstra(Arc* path[]);
-Arc** dijkstraEJ(Node* startNode, Node* endNode, int* shortestPathSize);
-
-#endif //P1_DIJKSTRA_H
+int dijkstra(Graph *graph, Arc **path, Node *nodeFrom, Node *nodeTo, bool directional);
