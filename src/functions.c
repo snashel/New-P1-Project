@@ -4,12 +4,12 @@ void printGraph(Graph graph){
     // Print nodes
     for (int i = 0; i < graph.amountOfNodes; i++){
         printNode(graph.nodeArray[i]);
-        printf("\n\n\n");
+        printf("\n\n");
     }
     // Print arcs
     for (int i = 0; i < graph.amountOfArcs; i++){
         printArc(graph.arcArray[i]);
-        printf("\n\n\n");
+        printf("\n");
     }
 }
 
