@@ -7,10 +7,9 @@ int main(void)
 {
     Graph graph = create_sc_digraph(14, 0);
     printGraph(graph);
-    printf("\n\n\n\n Copy of graph:\n");
-    Graph copyGraph = graph;
-    edmond_johnson(copyGraph);
-    printGraph(copyGraph);
+    printf("\n\n\n\n Edmond Johnson:\n");
+    edmond_johnson(graph);
+    printGraph(graph);
     return 0;
 }
 

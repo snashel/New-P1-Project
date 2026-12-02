@@ -21,12 +21,13 @@ void printNode(Node node){
     // Arcs in
     printf("\nArcs in: ");
     for (int i = 0; i < node.amountArcsIn; i++){
-        printf("%p ", node.arcsIn[i]->id);
+
+        printf("%hu ", node.arcsIn[i]->id);
     }
     // Arcs out
     printf("\nArcs out: ");
     for (int i = 0; i < node.amountArcsOut; i++){
-        printf("%uh ", node.arcsOut[i]->id);
+        printf("%hu ", node.arcsOut[i]->id);
     }
 }
 
