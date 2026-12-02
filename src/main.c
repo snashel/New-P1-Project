@@ -5,7 +5,8 @@
 
 int main(void)
 {
-    Graph graph = create_sc_digraph(14, 0);
+    srand(0);
+    Graph graph = create_sc_digraph(140, 0);
     printGraph(graph);
     printf("\n\n\n\n Copy of graph:\n");
     Graph copyGraph = graph;
