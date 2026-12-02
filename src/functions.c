@@ -4,19 +4,19 @@ void printGraph(Graph graph){
     // Print nodes
     for (int i = 0; i < graph.amountOfNodes; i++){
         printNode(graph.nodeArray[i]);
-        printf("\n");
+        printf("\n\n\n");
     }
     // Print arcs
     for (int i = 0; i < graph.amountOfArcs; i++){
         printArc(graph.arcArray[i]);
-        printf("\n");
+        printf("\n\n\n");
     }
 }
 
 void printPath(Node* path);
 
 void printNode(Node node){
-    printf("\n\nNODE %hu", node.id);
+    printf("NODE %hu", node.id);
     printf("\nDistance from source: %hu", node.distFromSrc);
     // Arcs in
     printf("\nArcs in: ");
