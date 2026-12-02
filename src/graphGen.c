@@ -44,12 +44,10 @@ void add_arc(Graph *digraph, int nodeFrom, int nodeTo) {
 
     //update nodeFrom values in nodeArray
     nodeArray[nodeFrom].arcsOut[nodeArray[nodeFrom].amountArcsOut] = &arcArray[digraph->amountOfArcs];
-    nodeArray[nodeFrom].balance--;
     nodeArray[nodeFrom].amountArcsOut++;
 
     //update nodeTo values in nodeArray
     nodeArray[nodeTo].arcsIn[nodeArray[nodeTo].amountArcsIn] = &arcArray[digraph->amountOfArcs];
-    nodeArray[nodeTo].balance++;
     nodeArray[nodeTo].amountArcsIn++;
 
     //increase amount of arcs, the way this works is by the integer value in the Graph struct increases by one, for example if amountOfArcs was 0 then it increments by 1 and would therefore be 1 now, if amountOfArcs was 1 then it would still increment by 1 and would then become 2
