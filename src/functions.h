@@ -45,7 +45,10 @@ struct arc {
     bool residualWeight;
 };
 
-void run_program();
+void printGraph(Graph graph);
+void printPath(Node* path);
+void printNode(Node node);
+void printArc(Arc arc);
 
 #endif //P1_FUNCTIONS_H
 

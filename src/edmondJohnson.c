@@ -3,6 +3,8 @@
 //
 
 #include "edmondJohnson.h"
+#include "dijkstra.h"
+
 
 /**
  * This function updates the arrays with the positive or negative degree nodes and find the length of these (which would be the same)
