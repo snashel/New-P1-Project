@@ -14,7 +14,7 @@ void yaxiong(Graph graph){
         // Step 3: Form cycle and change flow
         // Get shortest path from s to t
         Arc* path[graph.amountOfArcs];
-        int pathSize = dijkstra(&graph, path, sPtr, tPtr, false);
+        int pathSize = dijkstra(&graph, path, currArcPtr->nodeTo, currArcPtr->nodeFrom, false);
         // Cycle created by shortestPath(s,t) + (t,s)
 
         // Change flow for each arc in cycle. +1 flow if arc follows direction of (t,s), -1 flow if not

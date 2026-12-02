@@ -14,7 +14,7 @@
 #include "graphGen.h"
 
 // Return a standard graph we can use for testing other functions
-Graph known_graph() {
+Graph strongly_connected_graph() {
 
     Graph* return_graph = calloc(1,sizeof(Graph));
 
@@ -28,6 +28,7 @@ Graph known_graph() {
 
 
     add_arc(return_graph,0,1);
+    add_arc(return_graph,2,0);
     add_arc(return_graph,1,2);
     add_arc(return_graph,2,3);
     add_arc(return_graph,3,2);
@@ -45,7 +46,7 @@ Graph known_graph() {
 int main(void)
 {
     // GRAPH GENERATION
-    Graph test_graph = known_graph();
+    Graph test_graph = strongly_connected_graph();
 
     run_Tarjans_algorithm(&test_graph,7);
 
@@ -56,7 +57,7 @@ int main(void)
     // EDMOND JOHNSON
 
     // YAXIONG
-    Graph graph = known_graph();
+    Graph graph = strongly_connected_graph();
     yaxiong(graph);
 
         // Test if all arcs have flow
