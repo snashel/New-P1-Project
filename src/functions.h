@@ -8,6 +8,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <time.h>
+#include <limits.h>
 #include <math.h>
 
 typedef struct node Node;
@@ -24,6 +25,7 @@ typedef struct {
 struct node {
     Arc* arcsIn[MAX_ARCS];
     Arc* arcsOut[MAX_ARCS];
+    unsigned short id;
     short balance;
     unsigned short distFromSrc;
     unsigned short amountArcsIn;
@@ -34,6 +36,7 @@ struct node {
 struct arc {
     Node* nodeFrom;
     Node* nodeTo;
+    unsigned short id;
     unsigned short length;
     unsigned short flow;
     short yaxWeight;
