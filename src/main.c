@@ -2,20 +2,34 @@
 #include "graphGen.h"
 #include "edmondJohnson.h"
 #include "yaxiong.h"
+#include "eulerTour.h"
+
+#define NODE_AMOUNT 14
+#define EXTRA_ARC_AMOUNT 5
 
 int main(void)
 {
-    srand(time(NULL));
-    Graph graph = create_sc_digraph(14, 5);
-    // printGraph(graph);
-    // printf("\n\n\n\n Edmond Johnson:\n");
-    // edmond_johnson(graph);
+    // Set seed
+    int seed = time(NULL);
+    srand(seed);
+
+    // Generate graph for edmond johnson
+    Graph ejGraph = create_sc_digraph(NODE_AMOUNT, EXTRA_ARC_AMOUNT);
+
+    // Run Edmond Johnson
+    edmond_johnson(ejGraph);
+
     
-    printf("\n\n\n\n Yaxiong:\n");
-    yaxiong(graph);
-    printGraph(graph);
+    // Generate graph for Yaxiong with a resat seed so it becomes identical
+    srand(seed);
+    Graph yaxGraph = create_sc_digraph(NODE_AMOUNT, EXTRA_ARC_AMOUNT);
 
+    // Run Yaxiong
+    yaxiong(yaxGraph);
 
+    // Run Euler tour on both graphs
+    euler_tour(ejGraph);
+    euler_tour(yaxGraph);
 
     return 0;
 }
