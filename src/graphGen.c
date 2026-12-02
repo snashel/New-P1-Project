@@ -40,15 +40,14 @@ void add_arc(Graph *digraph, int nodeFrom, int nodeTo) {
     arcArray[digraph->amountOfArcs].nodeTo = &nodeArray[nodeTo];
     arcArray[digraph->amountOfArcs].nodeFrom = &nodeArray[nodeFrom];
     arcArray[digraph->amountOfArcs].length = rand() % MAX_ARC_LENGTH + 1;
+    arcArray[digraph->amountOfArcs].id = digraph->amountOfArcs;
 
     //update nodeFrom values in nodeArray
     nodeArray[nodeFrom].arcsOut[nodeArray[nodeFrom].amountArcsOut] = &arcArray[digraph->amountOfArcs];
-    nodeArray[nodeFrom].balance--;
     nodeArray[nodeFrom].amountArcsOut++;
 
     //update nodeTo values in nodeArray
     nodeArray[nodeTo].arcsIn[nodeArray[nodeTo].amountArcsIn] = &arcArray[digraph->amountOfArcs];
-    nodeArray[nodeTo].balance++;
     nodeArray[nodeTo].amountArcsIn++;
 
     //increase amount of arcs, the way this works is by the integer value in the Graph struct increases by one, for example if amountOfArcs was 0 then it increments by 1 and would therefore be 1 now, if amountOfArcs was 1 then it would still increment by 1 and would then become 2
@@ -62,6 +61,7 @@ void spanning_tree(Graph *digraph, int amountOfNodes) {
      *step 3 connect an arc from a previously added node to the node
      *step 4 repeat until all nodes have been added
      */
+    digraph->nodeArray[0].id = 0;
 
     for (int i = 1; i < amountOfNodes; i++) {
         int connectFrom;
@@ -69,6 +69,7 @@ void spanning_tree(Graph *digraph, int amountOfNodes) {
             connectFrom = rand() % i;
         } while ((digraph->nodeArray[connectFrom].amountArcsOut) - 2 > MAX_ARCS);
 
+        digraph->nodeArray[i].id = i;
         add_arc(digraph, connectFrom, i);
     }
 }

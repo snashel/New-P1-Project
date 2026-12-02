@@ -26,7 +26,6 @@ Graph strongly_connected_graph() {
         exit(EXIT_FAILURE);
     }
 
-
     add_arc(return_graph,0,1);
     add_arc(return_graph,2,0);
     add_arc(return_graph,1,2);
