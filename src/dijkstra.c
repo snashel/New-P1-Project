@@ -24,7 +24,7 @@ int dijkstra(Graph *graph, Arc **path, Node *nodeFrom, Node *nodeTo, bool direct
 
     // the length and arrayn of arcs used, index based
     int foundPath[graph->amountOfArcs];
-    int pathLength = 1;
+    int pathLength = 0;
 
     // branching based on directionality
     if (!directional) yaxDijkstra(graph, nodeFrom->id, foundPath);

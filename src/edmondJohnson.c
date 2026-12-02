@@ -140,7 +140,7 @@ void circulation_problem(Graph stronglyConnectedDigraph, Node **positiveDegreeNo
 
 
         // Call dijkstra for shortest path, create array of pointers to arcs used, directional
-        Arc *shortestPath[stronglyConnectedDigraph.amountOfNodes];
+        Arc *shortestPath[stronglyConnectedDigraph.amountOfArcs];
         int shortestPathSize = dijkstra(&stronglyConnectedDigraph, shortestPath,
                                         currentPositiveNode, currentNegativeNode, true);
 
