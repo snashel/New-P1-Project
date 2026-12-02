@@ -5,7 +5,7 @@
 
 int main(void)
 {
-    srand(0);
+    srand(time(NULL));
     Graph graph = create_sc_digraph(14, 5);
     printGraph(graph);
     printf("\n\n\n\n Edmond Johnson:\n");

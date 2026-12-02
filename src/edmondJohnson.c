@@ -137,8 +137,6 @@ void circulation_problem(Graph stronglyConnectedDigraph, Node **positiveDegreeNo
             break;
         }
 
-
-
         // Call dijkstra for shortest path, create array of pointers to arcs used, directional
         Arc *shortestPath[stronglyConnectedDigraph.amountOfArcs];
         int shortestPathSize = dijkstra(&stronglyConnectedDigraph, shortestPath,
@@ -186,6 +184,7 @@ void edmond_johnson(Graph stronglyConnectedDigraph) {
         //eulerianTour = eulerian_tour(stronglyConnectedDigraph, &totalLength); Perform eulerian tour
         //free(eulerianTour);
     }
+
 
     free(positiveDegreeNodes);
     free(negativeDegreeNodes);
