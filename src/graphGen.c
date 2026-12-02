@@ -55,7 +55,6 @@ void add_arc(Graph *digraph, int nodeFrom, int nodeTo) {
     //update nodeTo values in nodeArray
     nodeArray[nodeTo].arcsIn[nodeArray[nodeTo].amountArcsIn] = &arcArray[digraph->amountOfArcs];
     nodeArray[nodeTo].amountArcsIn++;
-
     //printf("adding arc from %d to %d \n", nodeFrom,nodeTo);
 
     //increase amount of arcs, the way this works is by the integer value in the Graph struct increases by one, for example if amountOfArcs was 0 then it increments by 1 and would therefore be 1 now, if amountOfArcs was 1 then it would still increment by 1 and would then become 2
@@ -69,13 +68,12 @@ void spanning_tree(Graph *digraph, int amountOfNodes) {
      *step 3 connect an arc from a previously added node to the node
      *step 4 repeat until all nodes have been added
      */
-    digraph->nodeArray[0].id = 0;
 
     for (int i = 1; i < amountOfNodes; i++) {
         int connectFrom;
         do {
             connectFrom = rand() % i;
-        } while ((digraph->nodeArray[connectFrom].amountArcsOut) - 2 > MAX_ARCS);
+        } while ((digraph->nodeArray[connectFrom].amountArcsOut) == MAX_ARCS - 1); // ensure that there is at least one empty spot in arcout array
 
         digraph->nodeArray[i].id = i;
         add_arc(digraph, connectFrom, i);
