@@ -26,7 +26,6 @@ Graph known_graph() {
         exit(EXIT_FAILURE);
     }
 
-
     add_arc(return_graph,0,1);
     add_arc(return_graph,1,2);
     add_arc(return_graph,2,3);
