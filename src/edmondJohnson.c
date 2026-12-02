@@ -158,7 +158,6 @@ void circulation_problem(Graph stronglyConnectedDigraph, Node **positiveDegreeNo
 }
 
 void edmond_johnson(Graph stronglyConnectedDigraph) {
-    int totalLength;
 
     // Creates two arrays for all nodes with positive or negative degree of arcs
     Node **positiveDegreeNodes = malloc(sizeof(Node *) * stronglyConnectedDigraph.amountOfNodes);
