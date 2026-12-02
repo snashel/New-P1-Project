@@ -27,9 +27,9 @@ int dijkstra(Graph *graph, Arc **path, Node *nodeFrom, Node *nodeTo, bool direct
     int pathLength = 0;
 
     // branching based on directionality
-    if (directional) yaxDijkstra(graph, nodeFrom->id, foundPath);
+    if (!directional) yaxDijkstra(graph, nodeFrom->id, foundPath);
 
-    else if (!directional) ejDijkstra(graph, nodeFrom->id, nodeTo->id, foundPath);
+    else if (directional) ejDijkstra(graph, nodeFrom->id, nodeTo->id, foundPath);
 
     // current node reversing found path
     Node *currentNode = nodeTo;
@@ -39,7 +39,7 @@ int dijkstra(Graph *graph, Arc **path, Node *nodeFrom, Node *nodeTo, bool direct
         
         Arc *arcUsed = &graph->arcArray[foundPath[currentNode->id]];
 
-        if (arcUsed->nodeTo == &graph->nodeArray[currentNode->id]) {
+        if (arcUsed->nodeTo->id == currentNode->id) {
             
             currentNode = arcUsed->nodeFrom;
 
