@@ -1,7 +1,7 @@
 #ifndef P1_YAXIONG_H
 #define P1_YAXIONG_H
 
-#include <functions.h>
+#include "functions.h"
 
 void yaxiong(Graph graph);
 
