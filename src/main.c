@@ -11,9 +11,9 @@ int main(void)
 {
     // Set seed
     int seed = time(NULL);
-    srand(seed);
 
     // Generate graph for edmond johnson
+    srand(seed);
     Graph ejGraph = create_sc_digraph(NODE_AMOUNT, EXTRA_ARC_AMOUNT);
 
     // Run Edmond Johnson
@@ -26,6 +26,9 @@ int main(void)
 
     // Run Yaxiong
     yaxiong(yaxGraph);
+
+    // gusPrintGraph(ejGraph);
+    gusPrintGraph(yaxGraph);
 
     // Run Euler tour on both graphs
     euler_tour(ejGraph);
