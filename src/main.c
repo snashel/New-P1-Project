@@ -5,13 +5,10 @@
 
 int main(void)
 {
-    Graph graph = create_sc_digraph(140, 0);
-    for(int i = 0; i < graph.amountOfNodes; i++){
-        printf("Node %d id: %hu\n", i, graph.nodeArray[i].id);
-    }
+    Graph graph = create_sc_digraph(100, 0);
     // printGraph(graph);
-    // printf("\n\n\n\n Edmond Johnson:\n");
-    // edmond_johnson(graph);
+    printf("\n\n\n\n Edmond Johnson:\n");
+    edmond_johnson(graph);
     // printGraph(graph);
     return 0;
 }
