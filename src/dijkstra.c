@@ -109,7 +109,7 @@ void yaxDijkstra(Graph *graph, int nodeFrom, int *foundPath) {
 
             // getting the arc pointer to store in path, and next node the arc goes to
             // calculating the possible new weight to the node from start node
-            Arc *currentArc = graph->nodeArray[currentNode].arcsIn[arcOut];
+            Arc *currentArc = graph->nodeArray[currentNode].arcsOut[arcOut];
             int nextNode = currentArc->nodeTo->id;
             int arcWeight = currentArc->yaxWeight;
             int possibleWeight = yaxWeights[currentNode] + arcWeight;

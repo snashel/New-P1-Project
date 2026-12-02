@@ -1,6 +1,7 @@
 #include "functions.h"
 #include "graphGen.h"
 #include "edmondJohnson.h"
+#include "yaxiong.h"
 
 int main(void)
 {
