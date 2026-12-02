@@ -1,6 +1,12 @@
 #include "graphGen.h"
 #define MAX_ATTEMPTS 20
 
+/**
+ *
+ * @param amountOfNodes amount of nodes in the graph
+ * @param amountOfArcs set to 0 to get a sc digraph, set to a number to add random arcs to the digraph after its strongly connected
+ * @return
+ */
 Graph create_sc_digraph(int amountOfNodes, int amountOfArcs) {
     // create graph with empty places
     Graph *digraph = calloc(1, sizeof(Graph));
@@ -49,6 +55,8 @@ void add_arc(Graph *digraph, int nodeFrom, int nodeTo) {
     //update nodeTo values in nodeArray
     nodeArray[nodeTo].arcsIn[nodeArray[nodeTo].amountArcsIn] = &arcArray[digraph->amountOfArcs];
     nodeArray[nodeTo].amountArcsIn++;
+
+    //printf("adding arc from %d to %d \n", nodeFrom,nodeTo);
 
     //increase amount of arcs, the way this works is by the integer value in the Graph struct increases by one, for example if amountOfArcs was 0 then it increments by 1 and would therefore be 1 now, if amountOfArcs was 1 then it would still increment by 1 and would then become 2
     digraph->amountOfArcs++;
@@ -196,7 +204,7 @@ void modified_Tarjans_algorithm(Graph *digraph, int *startTime, int *inverseStar
     }
 
     //when discovering an scc
-    if (low[currentNode_index] == startTime[currentNode_index]) {
+    if (low[currentNode_index] == startTime[currentNode_index] && currentNode_index != 0) {
         int x, y;
 
         //choose a node that has room in outgoing arc in the scc

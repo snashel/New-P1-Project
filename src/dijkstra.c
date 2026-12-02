@@ -24,7 +24,7 @@ int dijkstra(Graph *graph, Arc **path, Node *nodeFrom, Node *nodeTo, bool direct
 
     // the length and arrayn of arcs used, index based
     int foundPath[graph->amountOfArcs];
-    int pathLength = 0;
+    int pathLength = 1;
 
     // branching based on directionality
     if (!directional) yaxDijkstra(graph, nodeFrom->id, foundPath);
@@ -109,7 +109,7 @@ void yaxDijkstra(Graph *graph, int nodeFrom, int *foundPath) {
 
             // getting the arc pointer to store in path, and next node the arc goes to
             // calculating the possible new weight to the node from start node
-            Arc *currentArc = graph->nodeArray[currentNode].arcsIn[arcOut];
+            Arc *currentArc = graph->nodeArray[currentNode].arcsOut[arcOut];
             int nextNode = currentArc->nodeTo->id;
             int arcWeight = currentArc->yaxWeight;
             int possibleWeight = yaxWeights[currentNode] + arcWeight;
