@@ -38,6 +38,8 @@ void odd_degree_array_construction(Graph digraph, Node **positiveDegreeNodes, No
         exit(EXIT_FAILURE);
     }
     positiveDegreeNodes = tempReallocArray;
+
+    free(tempReallocArray);
 }
 
 /**
@@ -50,7 +52,6 @@ bool is_even_degree(int oddInDegreeNodeAmount, int oddOutDegreeNodeAmount) {
     if (oddOutDegreeNodeAmount == 0 && oddInDegreeNodeAmount == 0) {
         return true;
     }
-
     return false;
 }
 
