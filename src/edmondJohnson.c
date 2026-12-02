@@ -26,20 +26,28 @@ void odd_degree_array_construction(Graph digraph, Node ***positiveDegreeNodes, N
     }
 
     //Realloc memory to match correct one
-    Node **tempReallocArray;
-    tempReallocArray = realloc(*negativeDegreeNodes, sizeof(Node *) * *oddOutDegreeNodeAmount);
-    if (tempReallocArray == NULL && *oddOutDegreeNodeAmount != 0) {
-        printf("Not enough memory for reallocation of negative degree nodes array");
-        exit(EXIT_FAILURE);
+    if (*oddInDegreeNodeAmount == 0) {
+        free(positiveDegreeNodes);
+        free(negativeDegreeNodes);
+        positiveDegreeNodes = NULL;
+        negativeDegreeNodes = NULL;
     }
-    *negativeDegreeNodes = tempReallocArray;
+    else {
+        Node **tempReallocArray;
+        tempReallocArray = realloc(*negativeDegreeNodes, sizeof(Node *) * *oddOutDegreeNodeAmount);
+        if (tempReallocArray == NULL && *oddOutDegreeNodeAmount != 0) {
+            printf("Not enough memory for reallocation of negative degree nodes array");
+            exit(EXIT_FAILURE);
+        }
+        *negativeDegreeNodes = tempReallocArray;
 
-    tempReallocArray = realloc(*positiveDegreeNodes, sizeof(Node *) * *oddInDegreeNodeAmount);
-    if (tempReallocArray == NULL && *oddInDegreeNodeAmount != 0) {
-        printf("Not enough memory for reallocation of positive degree nodes array");
-        exit(EXIT_FAILURE);
+        tempReallocArray = realloc(*positiveDegreeNodes, sizeof(Node *) * *oddInDegreeNodeAmount);
+        if (tempReallocArray == NULL && *oddInDegreeNodeAmount != 0) {
+            printf("Not enough memory for reallocation of positive degree nodes array");
+            exit(EXIT_FAILURE);
+        }
+        *positiveDegreeNodes = tempReallocArray;
     }
-    *positiveDegreeNodes = tempReallocArray;
 }
 
 /**
@@ -137,8 +145,6 @@ void circulation_problem(Graph stronglyConnectedDigraph, Node **positiveDegreeNo
             break;
         }
 
-
-
         // Call dijkstra for shortest path, create array of pointers to arcs used, directional
         Arc *shortestPath[stronglyConnectedDigraph.amountOfArcs];
         int shortestPathSize = dijkstra(&stronglyConnectedDigraph, shortestPath,
@@ -187,8 +193,10 @@ void edmond_johnson(Graph stronglyConnectedDigraph) {
         //free(eulerianTour);
     }
 
-    free(positiveDegreeNodes);
-    free(negativeDegreeNodes);
+    if (oddInDegreeNodeAmount != 0) {
+        free(positiveDegreeNodes);
+        free(negativeDegreeNodes);
+    }
 }
 
 
