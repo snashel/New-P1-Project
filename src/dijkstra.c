@@ -94,7 +94,7 @@ void yaxDijkstra(Graph *graph, int nodeFrom, int *foundPath) {
 
         nodeVisited[i] = false;
         yaxWeights[i] = INT_MAX;
-        graph->nodeArray[i].distFromSrc = INT_MAX;
+        graph->nodeArray[i].distFromSrc = SHRT_MAX;
     }
 
     // distance to itself is 0, and starts at nodeFrom
