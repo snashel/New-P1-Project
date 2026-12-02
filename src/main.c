@@ -1,16 +1,17 @@
 #include "functions.h"
 #include "graphGen.h"
 #include "edmondJohnson.h"
+#include "visualization.h"
 #include "yaxiong.h"
 #include "eulerTour.h"
 
-#define NODE_AMOUNT 14
-#define EXTRA_ARC_AMOUNT 5
+#define NODE_AMOUNT 15
+#define EXTRA_ARC_AMOUNT 20
 
 int main(void)
 {
     // Set seed
-    int seed = time(NULL);
+    int seed = 5; // time(NULL);
 
     // Generate graph for edmond johnson
     srand(seed);
@@ -27,8 +28,10 @@ int main(void)
     // Run Yaxiong
     yaxiong(yaxGraph);
 
-    // gusPrintGraph(ejGraph);
-    gusPrintGraph(yaxGraph);
+    gusPrintGraph(ejGraph);
+    // gusPrintGraph(yaxGraph);
+
+    run_visualization(&ejGraph);
 
     // Run Euler tour on both graphs
     euler_tour(ejGraph);
