@@ -78,6 +78,77 @@ int eulerian_tour_length(Graph digraph) {
     return totalFlow;
 }
 
+/**
+ * Finds an unbalanced node from a odd degree node array
+ * @param oddDegreeNodeArray An array that contains nodes with an odd degree
+ * @param arraySize The size of the oddDegreeNodeArray
+ * @return An unbalanced node from the array, or NULL
+ */
+Node *odd_node(Node **oddDegreeNodeArray, int arraySize) {
+    int amountIn = 0, amountOut = 0;
+
+    for (int i = 0; i < arraySize; i++) {
+        for (int j = 0; j < oddDegreeNodeArray[i]->amountArcsIn; j++) {
+            amountIn += oddDegreeNodeArray[i]->arcsIn[i]->flow;
+        }
+        for (int j = 0; j < oddDegreeNodeArray[i]->amountArcsOut; j++) {
+            amountOut += oddDegreeNodeArray[i]->arcsOut[i]->flow;
+        }
+        if (amountIn == amountOut) {
+            continue;
+        } else {
+            return oddDegreeNodeArray[i];
+        }
+    }
+
+    return NULL;
+}
+
+/**
+ * Adds flow between pairings of all the odd degree nodes
+ * @param stronglyConnectedDigraph the graph structure with nodes and arcs
+ * @param positiveDegreeNodes array of node pointers for nodes with a higher in degree than out degree
+ * @param negativeDegreeNodes array of node pointers for nodes with a higher out degree than in degree
+ * @param oddInDegreeNodeAmount amount of nodes in positiveDegreeNodes array
+ * @param oddOutDegreeNodeAmount amount of nodes in negativeDegreeNodes array
+ */
+void circulation_problem(Graph stronglyConnectedDigraph, Node **positiveDegreeNodes, Node **negativeDegreeNodes,
+                         int oddInDegreeNodeAmount, int oddOutDegreeNodeAmount) {
+
+    Node *currentPositiveNode, *currentNegativeNode;
+
+    while (1) {
+        // Use the two arrays to send
+        currentPositiveNode = odd_node(positiveDegreeNodes, oddInDegreeNodeAmount);
+        if (currentPositiveNode == NULL) {
+            printf("All positive degree nodes are now balanced \n");
+        }
+
+        currentNegativeNode = odd_node(negativeDegreeNodes, oddOutDegreeNodeAmount);
+        if (currentPositiveNode == NULL) {
+            printf("All negative degree nodes are now balanced \n");
+        }
+
+        // Check if all nodes now are balanced
+        if (currentPositiveNode == NULL && currentNegativeNode == NULL) {
+            printf("ALL NODES ARE BALANCED");
+            break;
+        }
+
+
+
+        // Call dijkstra for shortest path, create array of pointers to arcs used, directional
+        Arc *shortestPath[stronglyConnectedDigraph.amountOfNodes];
+        int shortestPathSize = dijkstra(&stronglyConnectedDigraph, shortestPath,
+                                        currentPositiveNode, currentNegativeNode, true);
+
+        // Add flow to each arc in path
+        for (int i = 0; i < shortestPathSize; i++) {
+            shortestPath[i]->flow++;
+        }
+    }
+}
+
 void edmond_johnson(Graph stronglyConnectedDigraph) {
     int totalLength;
 
@@ -116,73 +187,4 @@ void edmond_johnson(Graph stronglyConnectedDigraph) {
     free(negativeDegreeNodes);
 }
 
-/**
- * Finds an unbalanced node from a odd degree node array
- * @param oddDegreeNodeArray An array that contains nodes with an odd degree
- * @param arraySize The size of the oddDegreeNodeArray
- * @return An unbalanced node from the array, or NULL
- */
-Node *odd_node(Node **oddDegreeNodeArray, int arraySize) {
-    int amountIn = 0, amountOut = 0;
 
-    for (int i = 0; i < arraySize; i++) {
-        for (int j = 0; j < oddDegreeNodeArray[i]->amountArcsIn; j++) {
-            amountIn += oddDegreeNodeArray[i]->arcsIn[i]->flow;
-        }
-        for (int j = 0; j < oddDegreeNodeArray[i]->amountArcsOut; j++) {
-            amountOut += oddDegreeNodeArray[i]->arcsOut[i]->flow;
-        }
-        if (amountIn == amountOut) {
-            continue;
-        } else {
-            return oddDegreeNodeArray[i];
-        }
-    }
-
-    return NULL;
-}
-
-/**
- * Adds flow between pairings of all the odd degree nodes
- * @param stronglyConnectedDigraph the graph structure with nodes and arcs
- * @param positiveDegreeNodes array of node pointers for nodes with a higher in degree than out degree
- * @param negativeDegreeNodes array of node pointers for nodes with a higher out degree than in degree
- * @param oddInDegreeNodeAmount amount of nodes in positiveDegreeNodes array
- * @param oddOutDegreeNodeAmount amount of nodes in negativeDegreeNodes array
- */
-void circulation_problem(Graph stronglyConnectedDigraph, Node **positiveDegreeNodes, Node **negativeDegreeNodes,
-                         int oddInDegreeNodeAmount, int oddOutDegreeNodeAmount) {
-                             
-    Node *currentPositiveNode, *currentNegativeNode;
-
-    while (1) {
-        // Use the two arrays to send
-        currentPositiveNode = odd_node(positiveDegreeNodes, oddInDegreeNodeAmount);
-        if (currentPositiveNode == NULL) {
-            printf("All positive degree nodes are now balanced \n");
-        }
-
-        currentNegativeNode = odd_node(negativeDegreeNodes, oddOutDegreeNodeAmount);
-        if (currentPositiveNode == NULL) {
-            printf("All negative degree nodes are now balanced \n");
-        }
-
-        // Check if all nodes now are balanced
-        if (currentPositiveNode == NULL && currentNegativeNode == NULL) {
-            printf("ALL NODES ARE BALANCED");
-            break;
-        }
-        
-        
-        
-        // Call dijkstra for shortest path, create array of pointers to arcs used, directional
-        Arc *shortestPath[stronglyConnectedDigraph.amountOfNodes];
-        int shortestPathSize = dijkstra(&stronglyConnectedDigraph, shortestPath, 
-                                        currentPositiveNode, currentNegativeNode, true);
-
-        // Add flow to each arc in path
-        for (int i = 0; i < shortestPathSize; i++) {
-            shortestPath[i]->flow++;
-        }
-    }
-}

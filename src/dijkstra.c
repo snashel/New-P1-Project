@@ -24,7 +24,7 @@ int dijkstra(Graph *graph, Arc **path, Node *nodeFrom, Node *nodeTo, bool direct
 
     // the length and arrayn of arcs used, index based
     int foundPath[graph->amountOfArcs];
-    int pathLength;
+    int pathLength = 0;
 
     // branching based on directionality
     if (directional) yaxDijkstra(graph, nodeFrom->id, foundPath);
@@ -202,7 +202,7 @@ void ejDijkstra(Graph *graph, int nodeFrom, int nodeTo, int *foundPath) {
             if (!nodeVisited[nextNode] && possibleDistance <= distances[nextNode]) {
 
                 distances[nextNode] = possibleDistance;
-                foundPath[nextNode] = currentNode;
+                foundPath[nextNode] = graph->nodeArray[currentNode].arcsOut[arc]->id;
             }
         }
         
