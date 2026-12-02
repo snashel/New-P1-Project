@@ -35,9 +35,9 @@ int dijkstra(Graph *graph, Arc **path, Node *nodeFrom, Node *nodeTo, bool direct
     Node *currentNode = nodeTo;
 
     // until the destination node is found
-    while (foundPath[currentNode->id] != nodeFrom->id) {
+    while (currentNode->id != nodeFrom->id) {
         
-        Arc *arcUsed = &graph->arcArray[foundPath[currentNode->id]];
+        Arc* arcUsed = &graph->arcArray[foundPath[currentNode->id]];
 
         if (arcUsed->nodeTo->id == currentNode->id) {
             
