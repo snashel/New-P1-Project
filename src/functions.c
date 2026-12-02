@@ -43,7 +43,7 @@ void printArc(Arc arc){
 void gusPrintGraph(Graph graph) {
 
     printf("\n\n");
-    printf("               EDGES                                      NODES\n");
+    printf("                ARCS                                      NODES\n");
     printf("  --------------------------------  -------------------------------------------------------\n");
     printf("  | ID  | Src | To  | Len | Flow |  | ID  | Inc | Out |    Inc Arcs     |    Out Arcs     |\n");
     printf("  --------------------------------  -------------------------------------------------------\n");
