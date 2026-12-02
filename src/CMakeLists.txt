@@ -7,6 +7,7 @@ add_library(functions
         graphGen.c
         yaxiong.c
         dijkstra.c
+        printFunctions.c
 )
 
 target_include_directories(functions PUBLIC .)

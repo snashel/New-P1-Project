@@ -26,7 +26,6 @@ struct node {
     Arc* arcsIn[MAX_ARCS];
     Arc* arcsOut[MAX_ARCS];
     unsigned short id;
-    short balance;
     unsigned short distFromSrc;
     unsigned short amountArcsIn;
     unsigned short amountArcsOut;
