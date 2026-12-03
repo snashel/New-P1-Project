@@ -5,13 +5,13 @@
 #include "yaxiong.h"
 #include "eulerTour.h"
 
-#define NODE_AMOUNT 15
+#define NODE_AMOUNT 20
 #define EXTRA_ARC_AMOUNT 20
 
 int main(void)
 {
     // Set seed
-    int seed = 5; // time(NULL);
+    int seed = 20; // time(NULL);
 
     // Generate graph for edmond johnson
     srand(seed);
