@@ -5,13 +5,13 @@
 #include "yaxiong.h"
 #include "eulerTour.h"
 
-#define NODE_AMOUNT 15
-#define EXTRA_ARC_AMOUNT 20
+#define NODE_AMOUNT 5
+#define EXTRA_ARC_AMOUNT 1
 
 int main(void)
 {
     // Set seed
-    int seed = 5; // time(NULL);
+    int seed = time(NULL);
 
     // Generate graph for edmond johnson
     srand(seed);
@@ -29,13 +29,14 @@ int main(void)
     srand(seed);
     Graph yaxGraph = create_sc_digraph(NODE_AMOUNT, EXTRA_ARC_AMOUNT);
     printf("Graph generated\n");
+    printGraph(yaxGraph);
 
     // Run Yaxiong
     yaxiong(yaxGraph);
     printf("Yaxiong completed\n");
 
     // printGraph(ejGraph);
-    // printGraph(yaxGraph);
+    printGraph(yaxGraph);
 
     // run_visualization(&ejGraph);
 
