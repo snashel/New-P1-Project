@@ -13,22 +13,23 @@ void run_visualization(Graph *graph) {
         float randX = ((float)rand() / (float)RAND_MAX) * 2.0f - 50.0f;
         float randY = ((float)rand() / (float)RAND_MAX) * 2.0f - 50.0f;
         
-        nodesData[i].coords.x = (float)SCREEN_WIDTH / 2 + randX;
-        nodesData[i].coords.y = (float)SCREEN_HEIGHT / 2 + randY;
+        nodesData[i].coords.x = (float)S_W / 2 + randX;
+        nodesData[i].coords.y = (float)S_H / 2 + randY;
 
         nodesData[i].velocity.x = 0.0f;
         nodesData[i].velocity.y = 0.0f;
     }
     
-    InitWindow(SCREEN_WIDTH, SCREEN_HEIGHT, "P1 - Graph");
-    SetTargetFPS(100);
+    InitWindow(S_W, S_H, "P1 - Graph");
+    SetTargetFPS(60);
 
-    float radius = RATIO * 10.0f;
+    float radius = SIZE_RATIO * NODE_SIZE + 0.0f;
+    int textSize = SIZE_RATIO * TEXT_SIZE;
     
     while (!WindowShouldClose()) {
 
         float deltatime = GetFrameTime() > 0.05f ? 0.05f : GetFrameTime();
-        step_graph_frame(graph, nodesData, deltatime * 15.0f);
+        step_graph_frame(graph, nodesData, deltatime * GRAPH_SPEED);
         
         BeginDrawing();
 
@@ -39,19 +40,19 @@ void run_visualization(Graph *graph) {
             unsigned short nodeFrom = graph->arcArray[i].nodeFrom->id;
             unsigned short nodeTo = graph->arcArray[i].nodeTo->id;
             
-            DrawLineEx(nodesData[nodeFrom].coords, nodesData[nodeTo].coords, 1.0f * RATIO, BLACK);
+            DrawLineEx(nodesData[nodeFrom].coords, nodesData[nodeTo].coords, 1.0f * SIZE_RATIO, BLACK);
             
             int textX = ((nodesData[nodeTo].coords.x + nodesData[nodeFrom].coords.x) / 2);
             int textY = ((nodesData[nodeTo].coords.y + nodesData[nodeFrom].coords.y) / 2);
 
             DrawCircle(textX, textY, radius / 2, YELLOW);
-            DrawText(TextFormat("%d", graph->arcArray[i].length), textX - radius / 2 + 3, textY - radius / 2 + 3, radius, BLACK);
+            DrawText(TextFormat("%d", graph->arcArray[i].length), textX - radius / 2 + 3, textY - radius / 2 + 3, textSize, BLACK);
         }
 
         for (int i = 0; i < graph->amountOfNodes; i++) {
             
             DrawCircle(nodesData[i].coords.x, nodesData[i].coords.y, radius * 3 / 4, BLUE);
-            DrawText(TextFormat("%d", i), nodesData[i].coords.x - radius / 2 + 1, nodesData[i].coords.y - radius / 2 + 1, radius, BLACK);
+            DrawText(TextFormat("%d", i), nodesData[i].coords.x - radius / 2 + 1, nodesData[i].coords.y - radius / 2 + 1, textSize, BLACK);
         }
         
         EndDrawing();
@@ -73,7 +74,7 @@ void step_graph_frame(Graph *graph, NodePos *nodesData, float deltatime) {
     
     for (int edge = 0; edge < graph->amountOfArcs; edge++) {
 
-        typicalRest += graph->arcArray[edge].length * RATIO;
+        typicalRest += graph->arcArray[edge].length * SIZE_RATIO;
     }
 
     typicalRest /= graph->amountOfArcs;
@@ -112,7 +113,7 @@ void step_graph_frame(Graph *graph, NodePos *nodesData, float deltatime) {
 
         float distance = sqrtf(dx * dx + dy * dy) + 0.0001f;
 
-        float stretch = distance - graph->arcArray[edge].length * RATIO;
+        float stretch = distance - graph->arcArray[edge].length * SIZE_RATIO;
         float pullForce = edgeSpring * stretch;
 
         float fx = (dx / distance) * pullForce;
@@ -133,8 +134,8 @@ void step_graph_frame(Graph *graph, NodePos *nodesData, float deltatime) {
         float *nodeVX = &nodesData[i].velocity.x;
         float *nodeVY = &nodesData[i].velocity.y;
 
-        *nodeVX -= (*nodeX - (float)SCREEN_WIDTH  / 2) * gravity * deltatime;
-        *nodeVY -= (*nodeY - (float)SCREEN_HEIGHT / 2) * gravity * deltatime;
+        *nodeVX -= (*nodeX - (float)S_W / 2) * gravity * deltatime;
+        *nodeVY -= (*nodeY - (float)S_H / 2) * gravity * deltatime;
 
         *nodeVX *= slowdown;
         *nodeVY *= slowdown;
