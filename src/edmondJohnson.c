@@ -131,17 +131,17 @@ void circulation_problem(Graph stronglyConnectedDigraph, Node **positiveDegreeNo
         // Use the two arrays to send
         currentPositiveNode = odd_node(positiveDegreeNodes, oddInDegreeNodeAmount);
         if (currentPositiveNode == NULL) {
-            printf("All positive degree nodes are now balanced \n");
+            // printf("All positive degree nodes are now balanced \n");
         }
 
         currentNegativeNode = odd_node(negativeDegreeNodes, oddOutDegreeNodeAmount);
         if (currentPositiveNode == NULL) {
-            printf("All negative degree nodes are now balanced \n");
+            // printf("All negative degree nodes are now balanced \n");
         }
 
         // Check if all nodes now are balanced
         if (currentPositiveNode == NULL && currentNegativeNode == NULL) {
-            printf("ALL NODES ARE BALANCED");
+            // printf("ALL NODES ARE BALANCED");
             break;
         }
 
