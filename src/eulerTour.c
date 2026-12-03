@@ -17,7 +17,7 @@
  *  from a vertex in V(G) - V(T) to a vertex in T; repeat until T spans Graph.
  *
  **/
-int euler_tour(Graph graph, unsigned short** eulerianTour) { // Currently missing return type and test functionality.
+int euler_tour(Graph graph, unsigned short** eulerianTour) {
 
     short labelCount; // loops around n shit
 

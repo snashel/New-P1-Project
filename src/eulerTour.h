@@ -4,7 +4,12 @@
 
 #include "functions.h"
 
-
+/**
+ * Creates the eulerian tour over the graph! :)
+ * @param graph the graph.
+ * @param eulerianTour the array of ID's. Has to be malloc'd by the caller according to the amount of nodes expected to be traversed.
+ * @return the total length of the path.
+ */
 int euler_tour(Graph graph, unsigned short** eulerianTour);
 void construct_intree(Node* startNode);
 
