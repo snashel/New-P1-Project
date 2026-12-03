@@ -3,6 +3,7 @@
 
 #define MAX_ARCS 4
 #define MAX_ARC_LENGTH 50
+#define SEED (int)time(NULL)
 
 #include <stdbool.h>
 #include <stdio.h>

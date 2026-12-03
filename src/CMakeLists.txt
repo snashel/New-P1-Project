@@ -23,7 +23,5 @@ FetchContent_MakeAvailable(raylib)
 
 add_executable(main main.c)
 
-target_link_libraries(main raylib)
-
-target_link_libraries(main functions)
+target_link_libraries(main raylib functions)
 
