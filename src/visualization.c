@@ -8,7 +8,7 @@ void run_visualization(Graph *graph) {
     
     NodePos *nodesData = (NodePos *)malloc(graph->amountOfNodes * sizeof(NodePos));
 
-    for (uint i = 0; i < graph->amountOfNodes; i++) {
+    for (int i = 0; i < graph->amountOfNodes; i++) {
 
         float randX = ((float)rand() / (float)RAND_MAX) * 2.0f - 50.0f;
         float randY = ((float)rand() / (float)RAND_MAX) * 2.0f - 50.0f;
@@ -71,7 +71,7 @@ void step_graph_frame(Graph *graph, NodePos *nodesData, float deltatime) {
     
     float typicalRest = 0.0f;
     
-    for (uint edge = 0; edge < graph->amountOfArcs; edge++) {
+    for (int edge = 0; edge < graph->amountOfArcs; edge++) {
 
         typicalRest += graph->arcArray[edge].length * RATIO;
     }
@@ -81,9 +81,9 @@ void step_graph_frame(Graph *graph, NodePos *nodesData, float deltatime) {
     float nodeRepulsion = edgeSpring * typicalRest * typicalRest;
 
     
-    for (uint nodeFrom = 0; nodeFrom < graph->amountOfNodes; nodeFrom++) {
+    for (int nodeFrom = 0; nodeFrom < graph->amountOfNodes; nodeFrom++) {
         
-        for (uint nodeTo = nodeFrom + 1; nodeTo < graph->amountOfNodes; nodeTo++) {
+        for (int nodeTo = nodeFrom + 1; nodeTo < graph->amountOfNodes; nodeTo++) {
 
             float dx = nodesData[nodeTo].coords.x - nodesData[nodeFrom].coords.x;
             float dy = nodesData[nodeTo].coords.y - nodesData[nodeFrom].coords.y;
@@ -102,7 +102,7 @@ void step_graph_frame(Graph *graph, NodePos *nodesData, float deltatime) {
         }
     }
 
-    for (uint edge = 0; edge < graph->amountOfArcs; edge++) {
+    for (int edge = 0; edge < graph->amountOfArcs; edge++) {
 
         unsigned short nodeFrom = graph->arcArray[edge].nodeFrom->id;
         unsigned short nodeTo = graph->arcArray[edge].nodeTo->id;
@@ -126,7 +126,7 @@ void step_graph_frame(Graph *graph, NodePos *nodesData, float deltatime) {
 
     float slowdown = powf(damping, deltatime);
 
-    for (uint i = 0; i < graph->amountOfNodes; i++) {
+    for (int i = 0; i < graph->amountOfNodes; i++) {
 
         float *nodeX  = &nodesData[i].coords.x;
         float *nodeY  = &nodesData[i].coords.y;
