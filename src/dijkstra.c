@@ -83,18 +83,19 @@ void yaxDijkstra(Graph *graph, int nodeFrom, int *foundPath) {
     // declaring node count and visited/distances arrays
     int nodeCount = graph->amountOfNodes;
     bool nodeVisited[nodeCount];
-    int yaxWeights[nodeCount];
+    unsigned int yaxWeights[nodeCount];
 
     // setting start values
     for (int i = 0; i < nodeCount; i++) {
 
         nodeVisited[i] = false;
-        yaxWeights[i] = INT_MAX;
+        yaxWeights[i] = UINT_MAX;
         graph->nodeArray[i].distFromSrc = SHRT_MAX;
     }
 
     // distance to itself is 0, and starts at nodeFrom
     yaxWeights[nodeFrom] = 0;
+    graph->nodeArray[nodeFrom].distFromSrc = 0;
     int currentNode = nodeFrom;
 
     // looping over all nodes in the graph node array
@@ -109,6 +110,7 @@ void yaxDijkstra(Graph *graph, int nodeFrom, int *foundPath) {
             int nextNode = currentArc->nodeTo->id;
             int arcWeight = currentArc->yaxWeight;
             int possibleWeight = yaxWeights[currentNode] + arcWeight;
+            //printf("Yax weight: %d Arc weight: %d\n", yaxWeights[currentNode], arcWeight);
 
             // if the node hasnt been visited and the weight is lower, save new weight and arc used in path
             if (!nodeVisited[nextNode] && possibleWeight <= yaxWeights[nextNode]) {
