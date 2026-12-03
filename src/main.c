@@ -5,7 +5,7 @@
 #include "yaxiong.h"
 #include "eulerTour.h"
 
-#define NODE_AMOUNT 5
+#define NODE_AMOUNT 6
 #define EXTRA_ARC_AMOUNT 1
 
 int main(void)
@@ -16,7 +16,7 @@ int main(void)
     // Generate graph for edmond johnson
     srand(seed);
     Graph ejGraph = create_sc_digraph(NODE_AMOUNT, EXTRA_ARC_AMOUNT);
-    printf("\n\nGraph generated\n");
+    printf("\n\nGraph generated with seed: %d\n", seed);
     printGraph(ejGraph);
 
     // Run Edmond Johnson
