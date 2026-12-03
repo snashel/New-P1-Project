@@ -174,7 +174,7 @@ void edmond_johnson(Graph stronglyConnectedDigraph) {
                                       &oddOutDegreeNodeAmount);
 
         circulation_problem(stronglyConnectedDigraph, positiveDegreeNodes, negativeDegreeNodes, oddInDegreeNodeAmount, oddOutDegreeNodeAmount);
-        //int* eulerianTour = malloc(sizeof(int) * eulerianTourLength(stronglyConnectedDigraph));
+        //int* eulerianTour;
         //eulerianTour = eulerian_tour(stronglyConnectedDigraph, &totalLength); Perform eulerian tour
         //free(eulerianTour);
     }

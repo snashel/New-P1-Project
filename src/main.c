@@ -5,8 +5,8 @@
 #include "yaxiong.h"
 #include "eulerTour.h"
 
-#define NODE_AMOUNT 5
-#define EXTRA_ARC_AMOUNT 1
+#define NODE_AMOUNT 15
+#define EXTRA_ARC_AMOUNT 20
 
 int main(void)
 {
@@ -24,7 +24,6 @@ int main(void)
     printf("Edmond Johnson completed\n");
     printGraph(ejGraph);
 
-    
     // Generate graph for Yaxiong with a resat seed so it becomes identical
     srand(seed);
     Graph yaxGraph = create_sc_digraph(NODE_AMOUNT, EXTRA_ARC_AMOUNT);
