@@ -49,7 +49,7 @@ void printGraph(Graph graph);
 void printPath(Node* path);
 void printNode(Node node);
 void printArc(Arc arc);
-void gusPrintGraph(Graph graph);
+void printGraph(Graph graph);
 
 #endif //P1_FUNCTIONS_H
 
