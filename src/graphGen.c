@@ -262,7 +262,7 @@ void add_random_arcs(Graph *digraph,int amountOfNodes, int amountOfArcs) {
         }
 
         //ensure that an arc doesn't already exist
-        for (int a = 0; a < MAX_ARCS; a++) {
+        for (int a = 0; a < digraph->nodeArray[randomNodeFrom].amountArcsOut; a++) {
             if (digraph->nodeArray[randomNodeFrom].arcsOut[a]->nodeTo->id == randomNodeTo) {
                 continue;
             }
