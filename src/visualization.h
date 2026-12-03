@@ -26,5 +26,5 @@ typedef struct nodepos {
     
 } NodePos;
 
-void run_visualization(Graph *graph);
+void run_visualization(Graph *graph, unsigned short *path, int pathLength);
 void step_graph_frame(Graph *graph, NodePos *nodesData, float deltatime);

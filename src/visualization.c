@@ -2,7 +2,7 @@
 #include "visualization.h"
 
 
-void run_visualization(Graph *graph) {
+void run_visualization(Graph *graph, unsigned short *path, int pathLength) {
 
     srand(1);
     
@@ -16,8 +16,8 @@ void run_visualization(Graph *graph) {
         nodesData[i].coords.x = (float)S_W / 2 + randX;
         nodesData[i].coords.y = (float)S_H / 2 + randY;
 
-        nodesData[i].velocity.x = 0.0f;
-        nodesData[i].velocity.y = 0.0f;
+        nodesData[i].velocity.x = 1.0f;
+        nodesData[i].velocity.y = 1.0f;
     }
     
     InitWindow(S_W, S_H, "P1 - Graph");
@@ -25,11 +25,51 @@ void run_visualization(Graph *graph) {
 
     float radius = SIZE_RATIO * NODE_SIZE + 0.0f;
     int textSize = SIZE_RATIO * TEXT_SIZE;
+
+    int pathIndex = 0;
+    unsigned short nodeFromID = -1;
+    unsigned short nodeToID   = -1;
+    unsigned short usedArc    = -1;
+
+    long oldTime = time(NULL) - 2;
+
+    float totalVelocity = 1.0f;
     
     while (!WindowShouldClose()) {
 
         float deltatime = GetFrameTime() > 0.05f ? 0.05f : GetFrameTime();
-        step_graph_frame(graph, nodesData, deltatime * GRAPH_SPEED);
+        long newTime = time(NULL);
+
+        if (totalVelocity) step_graph_frame(graph, nodesData, deltatime * GRAPH_SPEED);
+        
+        if (totalVelocity && newTime - oldTime > 1) {
+
+            for (int i = 0; i < graph->amountOfNodes; i++) {
+
+                totalVelocity = 0.0f;
+                totalVelocity += nodesData->velocity.x;
+                totalVelocity += nodesData->velocity.y;
+                oldTime = time(NULL);
+                printf(" %f\n", totalVelocity);
+            }
+        }
+
+        if (!totalVelocity && newTime - oldTime > 1 && pathIndex < pathLength) {
+            
+            nodeFromID = path[pathIndex];
+            nodeToID   = path[pathIndex + 1];
+
+            for (int i = 0; i < graph->nodeArray[nodeFromID].amountArcsOut; i++) {
+
+                if (graph->nodeArray[nodeFromID].arcsOut[i]->nodeTo->id == nodeToID) {
+
+                    usedArc = graph->nodeArray[nodeFromID].arcsOut[i]->id;
+                }
+            }
+
+            oldTime = time(NULL);
+            pathIndex++;
+        }
         
         BeginDrawing();
 
@@ -40,7 +80,7 @@ void run_visualization(Graph *graph) {
             unsigned short nodeFrom = graph->arcArray[i].nodeFrom->id;
             unsigned short nodeTo = graph->arcArray[i].nodeTo->id;
             
-            DrawLineEx(nodesData[nodeFrom].coords, nodesData[nodeTo].coords, 1.0f * SIZE_RATIO, BLACK);
+            DrawLineEx(nodesData[nodeFrom].coords, nodesData[nodeTo].coords, 1.0f * SIZE_RATIO, i == usedArc ? GREEN : BLACK);
             
             int textX = ((nodesData[nodeTo].coords.x + nodesData[nodeFrom].coords.x) / 2);
             int textY = ((nodesData[nodeTo].coords.y + nodesData[nodeFrom].coords.y) / 2);
@@ -51,7 +91,7 @@ void run_visualization(Graph *graph) {
 
         for (int i = 0; i < graph->amountOfNodes; i++) {
             
-            DrawCircle(nodesData[i].coords.x, nodesData[i].coords.y, radius * 3 / 4, BLUE);
+            DrawCircle(nodesData[i].coords.x, nodesData[i].coords.y, radius * 3 / 4, i == nodeFromID ? RED : i == nodeToID ? GOLD : BLUE);
             DrawText(TextFormat("%d", i), nodesData[i].coords.x - radius / 2 + 1, nodesData[i].coords.y - radius / 2 + 1, textSize, BLACK);
         }
         
