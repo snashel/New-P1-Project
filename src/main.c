@@ -24,6 +24,9 @@ int main(void)
     printf("\n\nEdmond Johnson completed\n");
     printGraph(ejGraph);
 
+    //Perform the eulerian tour and print it
+    printEulerTour(ejGraph);
+
     // Generate graph for Yaxiong with a resat seed so it becomes identical
     srand(seed);
     Graph yaxGraph = create_sc_digraph(NODE_AMOUNT, EXTRA_ARC_AMOUNT);

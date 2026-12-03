@@ -49,7 +49,7 @@ void printGraph(Graph graph);
 void printPath(Node* path);
 void printNode(Node node);
 void printArc(Arc arc);
-void printGraph(Graph graph);
+void printEulerTour(Graph digraph);
 
 #endif //P1_FUNCTIONS_H
 

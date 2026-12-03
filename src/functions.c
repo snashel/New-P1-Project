@@ -1,5 +1,7 @@
 #include "functions.h"
 
+#include "eulerTour.h"
+
 
 void printGraph(Graph graph) {
 
@@ -45,4 +47,35 @@ void printGraph(Graph graph) {
     }
 
     printf("  --------------------------------\n");
+}
+
+/**
+ * Sums the flow of all arcs in a directed graph
+ * @param digraph A graph containing directed arcs with belonging flow
+ * @return The total flow in the graph
+ */
+int eulerian_tour_length(Graph digraph) {
+    int totalFlow = 0;
+    for (int i = 0; i < digraph.amountOfArcs; i++) {
+        totalFlow += digraph.arcArray[i].flow;
+    }
+    return totalFlow;
+}
+
+/**
+ * Performs the eulerian tour and prints the tour
+ * @param digraph A directed graph with flow
+ */
+void printEulerTour(Graph digraph) {
+    unsigned short* eulerianTour;
+
+    int totalFlow = eulerian_tour_length(digraph);
+    eulerianTour = malloc(sizeof(unsigned short) * (totalFlow + 1));
+    int totalLength = euler_tour(digraph, &eulerianTour);
+    for (int i = 0; i <= totalFlow; i++) {
+        printf("%hd-", eulerianTour[i]);
+    }
+    printf("\nTotal length: %d", totalLength);
+
+    free(eulerianTour);
 }

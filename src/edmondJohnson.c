@@ -63,19 +63,6 @@ void set_flow_to_one(Graph digraph) {
 }
 
 /**
- * Sums the flow of all arcs in a directed graph
- * @param digraph A graph containing directed arcs with belonging flow
- * @return The total flow in the graph
- */
-int eulerian_tour_length(Graph digraph) {
-    int totalFlow = 0;
-    for (int i = 0; i < digraph.amountOfArcs; i++) {
-        totalFlow += digraph.arcArray[i].flow;
-    }
-    return totalFlow;
-}
-
-/**
  * Finds an unbalanced node from a odd degree node array
  * @param oddDegreeNodeArray An array that contains nodes with an odd degree
  * @param arraySize The size of the oddDegreeNodeArray
@@ -145,7 +132,6 @@ void circulation_problem(Graph stronglyConnectedDigraph, Node **positiveDegreeNo
 }
 
 void edmond_johnson(Graph stronglyConnectedDigraph) {
-
     // Creates two arrays for all nodes with positive or negative degree of arcs
     Node **positiveDegreeNodes = malloc(sizeof(Node *) * stronglyConnectedDigraph.amountOfNodes);
     if (positiveDegreeNodes == NULL) {
@@ -165,18 +151,13 @@ void edmond_johnson(Graph stronglyConnectedDigraph) {
     set_flow_to_one(stronglyConnectedDigraph);
 
     //Check if the graph is of even degree (the same amount of in- and outdegree arcs for each node)
-    if (is_even_degree(stronglyConnectedDigraph)) {
-        //Perform eulerian tour
-    } else {
+    if (!is_even_degree(stronglyConnectedDigraph)) {
         //Construct the two arrays with the given graph
         odd_degree_array_construction(stronglyConnectedDigraph, &positiveDegreeNodes, &negativeDegreeNodes,
                                       &oddInDegreeNodeAmount,
                                       &oddOutDegreeNodeAmount);
 
         circulation_problem(stronglyConnectedDigraph, positiveDegreeNodes, negativeDegreeNodes, oddInDegreeNodeAmount, oddOutDegreeNodeAmount);
-        //int* eulerianTour = malloc(sizeof(int) * eulerianTourLength(stronglyConnectedDigraph));
-        //eulerianTour = eulerian_tour(stronglyConnectedDigraph, &totalLength); Perform eulerian tour
-        //free(eulerianTour);
     }
 
     free(positiveDegreeNodes);
