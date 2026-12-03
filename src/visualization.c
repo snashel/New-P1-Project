@@ -21,14 +21,14 @@ void run_visualization(Graph *graph) {
     }
     
     InitWindow(SCREEN_WIDTH, SCREEN_HEIGHT, "P1 - Graph");
-    SetTargetFPS(10);
+    SetTargetFPS(100);
 
     float radius = RATIO * 10.0f;
     
     while (!WindowShouldClose()) {
 
         float deltatime = GetFrameTime() > 0.05f ? 0.05f : GetFrameTime();
-        step_graph_frame(graph, nodesData, deltatime * 5.0f);
+        step_graph_frame(graph, nodesData, deltatime * 15.0f);
         
         BeginDrawing();
 
