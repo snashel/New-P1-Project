@@ -34,7 +34,7 @@ void run_visualization(Graph *graph) {
 
         ClearBackground(WHITE);
         
-        for (uint i = 0; i < graph->amountOfArcs; i++) {
+        for (int i = 0; i < graph->amountOfArcs; i++) {
 
             unsigned short nodeFrom = graph->arcArray[i].nodeFrom->id;
             unsigned short nodeTo = graph->arcArray[i].nodeTo->id;
@@ -48,7 +48,7 @@ void run_visualization(Graph *graph) {
             DrawText(TextFormat("%d", graph->arcArray[i].length), textX - radius / 2 + 3, textY - radius / 2 + 3, radius, BLACK);
         }
 
-        for (uint i = 0; i < graph->amountOfNodes; i++) {
+        for (int i = 0; i < graph->amountOfNodes; i++) {
             
             DrawCircle(nodesData[i].coords.x, nodesData[i].coords.y, radius * 3 / 4, BLUE);
             DrawText(TextFormat("%d", i), nodesData[i].coords.x - radius / 2 + 1, nodesData[i].coords.y - radius / 2 + 1, radius, BLACK);

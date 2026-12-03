@@ -7,6 +7,7 @@ add_library(functions
         graphGen.c
         yaxiong.c
         dijkstra.c
+        visualization.c
 )
 
 target_include_directories(functions PUBLIC .)
@@ -23,5 +24,7 @@ FetchContent_MakeAvailable(raylib)
 
 add_executable(main main.c)
 
-target_link_libraries(main raylib functions)
+target_link_libraries(main functions raylib)
+
+target_link_libraries(functions raylib)
 
