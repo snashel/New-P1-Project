@@ -75,7 +75,7 @@ void printEulerTour(Graph digraph) {
     for (int i = 0; i <= totalFlow; i++) {
         printf("%hd-", eulerianTour[i]);
     }
-    printf("\nTotal length: %d", totalLength);
+    printf("\nTotal length: %d\n", totalLength);
 
     free(eulerianTour);
 }
