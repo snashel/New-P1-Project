@@ -6,8 +6,8 @@
 
 
 #define RATIO 4
-#define SCREEN_WIDTH  RATIO * 283
-#define SCREEN_HEIGHT RATIO * 222
+#define SCREEN_WIDTH  RATIO * 250
+#define SCREEN_HEIGHT RATIO * 250
 
 
 typedef struct nodepos {
