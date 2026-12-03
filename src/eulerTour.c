@@ -18,9 +18,9 @@
  *
  **/
 int euler_tour(Graph graph, unsigned short** eulerianTour) {
+    srand(SEED);
 
     short labelCount; // loops around n shit
-
     // 1. Select random starting node
     Node* startNode = &graph.nodeArray[rand() % graph.amountOfNodes];
 

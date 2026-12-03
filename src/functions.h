@@ -3,6 +3,7 @@
 
 #define MAX_ARCS 4
 #define MAX_ARC_LENGTH 50
+#define SEED (int)time(NULL)
 
 #include <stdbool.h>
 #include <stdio.h>
@@ -49,6 +50,7 @@ void printGraph(Graph graph);
 void printPath(Node* path);
 void printNode(Node node);
 void printArc(Arc arc);
+void printEulerTour(Graph digraph);
 
 #endif //P1_FUNCTIONS_H
 

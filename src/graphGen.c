@@ -21,10 +21,10 @@ Graph create_sc_digraph(int amountOfNodes, int amountOfArcs) {
         exit(EXIT_FAILURE);
     }
 
-    printf("creating spanning tree\n");
+    // printf("creating spanning tree\n");
     spanning_tree(digraph, amountOfNodes);
 
-    printf("making strongly connected\n");
+    // printf("making strongly connected\n");
     run_modified_Tarjans_algorithm(digraph, amountOfNodes);
 
     //add this if graph is not strongly connected
@@ -32,7 +32,7 @@ Graph create_sc_digraph(int amountOfNodes, int amountOfArcs) {
     //run_Tarjans_algorithm(digraph, amountOfNodes);
 
 
-    printf("adding random arcs");
+    // printf("adding random arcs");
     add_random_arcs(digraph,amountOfNodes,amountOfArcs);
 
     return *digraph;
@@ -55,7 +55,6 @@ void add_arc(Graph *digraph, int nodeFrom, int nodeTo) {
     //update nodeTo values in nodeArray
     nodeArray[nodeTo].arcsIn[nodeArray[nodeTo].amountArcsIn] = &arcArray[digraph->amountOfArcs];
     nodeArray[nodeTo].amountArcsIn++;
-
     //printf("adding arc from %d to %d \n", nodeFrom,nodeTo);
 
     //increase amount of arcs, the way this works is by the integer value in the Graph struct increases by one, for example if amountOfArcs was 0 then it increments by 1 and would therefore be 1 now, if amountOfArcs was 1 then it would still increment by 1 and would then become 2
@@ -69,13 +68,12 @@ void spanning_tree(Graph *digraph, int amountOfNodes) {
      *step 3 connect an arc from a previously added node to the node
      *step 4 repeat until all nodes have been added
      */
-    digraph->nodeArray[0].id = 0;
 
     for (int i = 1; i < amountOfNodes; i++) {
         int connectFrom;
         do {
             connectFrom = rand() % i;
-        } while ((digraph->nodeArray[connectFrom].amountArcsOut) - 2 > MAX_ARCS);
+        } while ((digraph->nodeArray[connectFrom].amountArcsOut) == MAX_ARCS - 1); // ensure that there is at least one empty spot in arcout array
 
         digraph->nodeArray[i].id = i;
         add_arc(digraph, connectFrom, i);
@@ -99,6 +97,11 @@ void run_Tarjans_algorithm(Graph *digraph, int amountOfNodes) {
     }
 
     Tarjans_algorithm(digraph, startTime, low, stack, inStack, &stackIndex, &globalStartTime, 0);
+
+    free(startTime);
+    free(low);
+    free(stack);
+    free(inStack);
 }
 
 void Tarjans_algorithm(Graph *digraph, int *startTime, int *low, int *Stack, bool *inStack, int *stackIndex,
@@ -159,7 +162,7 @@ void run_modified_Tarjans_algorithm(Graph *digraph, int amountOfNodes) {
     //initializing the empty arrays used in the algorithm
 
     int *startTime = calloc(amountOfNodes, sizeof(int));
-    int *inverseStartTime = calloc(amountOfNodes, sizeof(int));
+    int *inverseStartTime = calloc(amountOfNodes+1, sizeof(int));
     int *low = calloc(amountOfNodes, sizeof(int));
 
     int globalStartTime = 0;
@@ -170,6 +173,11 @@ void run_modified_Tarjans_algorithm(Graph *digraph, int amountOfNodes) {
     }
 
     modified_Tarjans_algorithm(digraph, startTime, inverseStartTime, low, &globalStartTime, 0);
+
+    //remember to free
+    free(startTime);
+    free(inverseStartTime);
+    free(low);
 }
 
 void modified_Tarjans_algorithm(Graph *digraph, int *startTime, int *inverseStarttime, int *low, int *globalStartTime,
@@ -249,11 +257,22 @@ void add_random_arcs(Graph *digraph,int amountOfNodes, int amountOfArcs) {
             stopCounter++;
         }while ((digraph->nodeArray[randomNodeTo].amountArcsIn == MAX_ARCS || randomNodeFrom == randomNodeTo) &&  stopCounter < MAX_ATTEMPTS);
 
-        if (stopCounter == MAX_ATTEMPTS) {
+        if (stopCounter >= MAX_ATTEMPTS) {
             break;
         }
 
-        add_arc(digraph,randomNodeFrom,randomNodeTo);
+        bool arcExists = false;
+
+        //ensure that an arc doesn't already exist
+        for (int a = 0; a < digraph->nodeArray[randomNodeFrom].amountArcsOut; a++) {
+            if (digraph->nodeArray[randomNodeFrom].arcsOut[a]->nodeTo->id == randomNodeTo) {
+                arcExists = true;
+            }
+        }
+
+        if (!arcExists) {
+            add_arc(digraph,randomNodeFrom,randomNodeTo);
+        }
     }
 
 
