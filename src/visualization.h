@@ -4,10 +4,15 @@
 #include "functions.h"
 #include "raylib.h"
 
+// Configs for visualization
+#define SIZE_RATIO    4
+#define SCREEN_WIDTH  250
+#define SCREEN_HEIGHT 250
 
-#define RATIO 4
-#define SCREEN_WIDTH  RATIO * 250
-#define SCREEN_HEIGHT RATIO * 250
+
+// Do not touch.
+#define S_W SIZE_RATIO * 250
+#define S_H SIZE_RATIO * 250
 
 
 typedef struct nodepos {
