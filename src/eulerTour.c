@@ -17,7 +17,7 @@
  *  from a vertex in V(G) - V(T) to a vertex in T; repeat until T spans Graph.
  *
  **/
-int euler_tour(Graph graph, unsigned short* eulerianTour) { // Currently missing return type and test functionality.
+int euler_tour(Graph graph, unsigned short** eulerianTour) {
 
     short labelCount; // loops around n shit
 
@@ -41,7 +41,7 @@ int euler_tour(Graph graph, unsigned short* eulerianTour) { // Currently missing
             }
         }
     }
-    eulerianTour[0] = startNode->id; // make sure the first position of the array is the start node.
+    (*eulerianTour)[0] = startNode->id; // make sure the first position of the array is the start node.
 
     return construct_euler_tour(startNode, eulerianTour, 0); // Returns the total length of the tour.
 }
@@ -59,7 +59,7 @@ void construct_intree(Node* startNode) {
     }
 }
 
-int construct_euler_tour(Node* startNode, unsigned short* eulerianTour, unsigned short position) {
+int construct_euler_tour(Node* startNode, unsigned short** eulerianTour, unsigned short position) {
     Arc* nextArc = NULL;
 
     for (int i = 0; i < startNode->amountArcsOut; i++) { // Loop over all arcs coming out of the given node.
@@ -80,7 +80,7 @@ int construct_euler_tour(Node* startNode, unsigned short* eulerianTour, unsigned
     nextArc->flow -= 1;
 
     // At the position (+ 1 because the first spot is reserved for the starting node), place the ID of the arc just traversed.
-    eulerianTour[position + 1] = nextArc->nodeTo->id;
+    (*eulerianTour)[position + 1] = nextArc->nodeTo->id;
 
     // Recursively continue constructing the tour... :)
     int restOfTourLength = construct_euler_tour(nextArc->nodeTo, eulerianTour, position + 1);
