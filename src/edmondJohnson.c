@@ -1,7 +1,3 @@
-//
-// Created by Frede on 27-11-2026.
-//
-
 #include "edmondJohnson.h"
 #include "dijkstra.h"
 
@@ -25,29 +21,20 @@ void odd_degree_array_construction(Graph digraph, Node ***positiveDegreeNodes, N
         }
     }
 
-    //Realloc memory to match correct one
-    if (*oddInDegreeNodeAmount == 0) {
-        free(positiveDegreeNodes);
-        free(negativeDegreeNodes);
-        positiveDegreeNodes = NULL;
-        negativeDegreeNodes = NULL;
+    Node **tempReallocArray;
+    tempReallocArray = realloc(*negativeDegreeNodes, sizeof(Node *) * *oddOutDegreeNodeAmount);
+    if (tempReallocArray == NULL && *oddOutDegreeNodeAmount != 0) {
+        printf("Not enough memory for reallocation of negative degree nodes array");
+        exit(EXIT_FAILURE);
     }
-    else {
-        Node **tempReallocArray;
-        tempReallocArray = realloc(*negativeDegreeNodes, sizeof(Node *) * *oddOutDegreeNodeAmount);
-        if (tempReallocArray == NULL && *oddOutDegreeNodeAmount != 0) {
-            printf("Not enough memory for reallocation of negative degree nodes array");
-            exit(EXIT_FAILURE);
-        }
-        *negativeDegreeNodes = tempReallocArray;
+    *negativeDegreeNodes = tempReallocArray;
 
-        tempReallocArray = realloc(*positiveDegreeNodes, sizeof(Node *) * *oddInDegreeNodeAmount);
-        if (tempReallocArray == NULL && *oddInDegreeNodeAmount != 0) {
-            printf("Not enough memory for reallocation of positive degree nodes array");
-            exit(EXIT_FAILURE);
-        }
-        *positiveDegreeNodes = tempReallocArray;
+    tempReallocArray = realloc(*positiveDegreeNodes, sizeof(Node *) * *oddInDegreeNodeAmount);
+    if (tempReallocArray == NULL && *oddInDegreeNodeAmount != 0) {
+        printf("Not enough memory for reallocation of positive degree nodes array");
+        exit(EXIT_FAILURE);
     }
+    *positiveDegreeNodes = tempReallocArray;
 }
 
 /**
@@ -135,13 +122,13 @@ void circulation_problem(Graph stronglyConnectedDigraph, Node **positiveDegreeNo
         }
 
         currentNegativeNode = odd_node(negativeDegreeNodes, oddOutDegreeNodeAmount);
-        if (currentPositiveNode == NULL) {
+        if (currentNegativeNode == NULL) {
             printf("All negative degree nodes are now balanced \n");
         }
 
         // Check if all nodes now are balanced
         if (currentPositiveNode == NULL && currentNegativeNode == NULL) {
-            printf("ALL NODES ARE BALANCED");
+            printf("ALL NODES ARE BALANCED\n");
             break;
         }
 
@@ -193,10 +180,8 @@ void edmond_johnson(Graph stronglyConnectedDigraph) {
         //free(eulerianTour);
     }
 
-    if (oddInDegreeNodeAmount != 0) {
-        free(positiveDegreeNodes);
-        free(negativeDegreeNodes);
-    }
+    free(positiveDegreeNodes);
+    free(negativeDegreeNodes);
 }
 
 
