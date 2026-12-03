@@ -1,6 +1,12 @@
 #include "graphGen.h"
 #define MAX_ATTEMPTS 20
 
+/**
+ *
+ * @param amountOfNodes amount of nodes in the graph
+ * @param amountOfArcs set to 0 to get a sc digraph, set to a number to add random arcs to the digraph after its strongly connected
+ * @return
+ */
 Graph create_sc_digraph(int amountOfNodes, int amountOfArcs) {
     // create graph with empty places
     Graph *digraph = calloc(1, sizeof(Graph));
@@ -15,10 +21,10 @@ Graph create_sc_digraph(int amountOfNodes, int amountOfArcs) {
         exit(EXIT_FAILURE);
     }
 
-    printf("creating spanning tree\n");
+    // printf("creating spanning tree\n");
     spanning_tree(digraph, amountOfNodes);
 
-    printf("making strongly connected\n");
+    // printf("making strongly connected\n");
     run_modified_Tarjans_algorithm(digraph, amountOfNodes);
 
     //add this if graph is not strongly connected
@@ -26,7 +32,7 @@ Graph create_sc_digraph(int amountOfNodes, int amountOfArcs) {
     //run_Tarjans_algorithm(digraph, amountOfNodes);
 
 
-    printf("adding random arcs");
+    // printf("adding random arcs");
     add_random_arcs(digraph,amountOfNodes,amountOfArcs);
 
     return *digraph;
@@ -40,16 +46,16 @@ void add_arc(Graph *digraph, int nodeFrom, int nodeTo) {
     arcArray[digraph->amountOfArcs].nodeTo = &nodeArray[nodeTo];
     arcArray[digraph->amountOfArcs].nodeFrom = &nodeArray[nodeFrom];
     arcArray[digraph->amountOfArcs].length = rand() % MAX_ARC_LENGTH + 1;
+    arcArray[digraph->amountOfArcs].id = digraph->amountOfArcs;
 
     //update nodeFrom values in nodeArray
     nodeArray[nodeFrom].arcsOut[nodeArray[nodeFrom].amountArcsOut] = &arcArray[digraph->amountOfArcs];
-    nodeArray[nodeFrom].balance--;
     nodeArray[nodeFrom].amountArcsOut++;
 
     //update nodeTo values in nodeArray
     nodeArray[nodeTo].arcsIn[nodeArray[nodeTo].amountArcsIn] = &arcArray[digraph->amountOfArcs];
-    nodeArray[nodeTo].balance++;
     nodeArray[nodeTo].amountArcsIn++;
+    //printf("adding arc from %d to %d \n", nodeFrom,nodeTo);
 
     //increase amount of arcs, the way this works is by the integer value in the Graph struct increases by one, for example if amountOfArcs was 0 then it increments by 1 and would therefore be 1 now, if amountOfArcs was 1 then it would still increment by 1 and would then become 2
     digraph->amountOfArcs++;
@@ -67,8 +73,9 @@ void spanning_tree(Graph *digraph, int amountOfNodes) {
         int connectFrom;
         do {
             connectFrom = rand() % i;
-        } while ((digraph->nodeArray[connectFrom].amountArcsOut) - 2 > MAX_ARCS);
+        } while ((digraph->nodeArray[connectFrom].amountArcsOut) == MAX_ARCS - 1); // ensure that there is at least one empty spot in arcout array
 
+        digraph->nodeArray[i].id = i;
         add_arc(digraph, connectFrom, i);
     }
 }
@@ -90,6 +97,11 @@ void run_Tarjans_algorithm(Graph *digraph, int amountOfNodes) {
     }
 
     Tarjans_algorithm(digraph, startTime, low, stack, inStack, &stackIndex, &globalStartTime, 0);
+
+    free(startTime);
+    free(low);
+    free(stack);
+    free(inStack);
 }
 
 void Tarjans_algorithm(Graph *digraph, int *startTime, int *low, int *Stack, bool *inStack, int *stackIndex,
@@ -150,7 +162,7 @@ void run_modified_Tarjans_algorithm(Graph *digraph, int amountOfNodes) {
     //initializing the empty arrays used in the algorithm
 
     int *startTime = calloc(amountOfNodes, sizeof(int));
-    int *inverseStartTime = calloc(amountOfNodes, sizeof(int));
+    int *inverseStartTime = calloc(amountOfNodes+1, sizeof(int));
     int *low = calloc(amountOfNodes, sizeof(int));
 
     int globalStartTime = 0;
@@ -161,6 +173,11 @@ void run_modified_Tarjans_algorithm(Graph *digraph, int amountOfNodes) {
     }
 
     modified_Tarjans_algorithm(digraph, startTime, inverseStartTime, low, &globalStartTime, 0);
+
+    //remember to free
+    free(startTime);
+    free(inverseStartTime);
+    free(low);
 }
 
 void modified_Tarjans_algorithm(Graph *digraph, int *startTime, int *inverseStarttime, int *low, int *globalStartTime,
@@ -195,7 +212,7 @@ void modified_Tarjans_algorithm(Graph *digraph, int *startTime, int *inverseStar
     }
 
     //when discovering an scc
-    if (low[currentNode_index] == startTime[currentNode_index]) {
+    if (low[currentNode_index] == startTime[currentNode_index] && currentNode_index != 0) {
         int x, y;
 
         //choose a node that has room in outgoing arc in the scc
@@ -240,11 +257,22 @@ void add_random_arcs(Graph *digraph,int amountOfNodes, int amountOfArcs) {
             stopCounter++;
         }while ((digraph->nodeArray[randomNodeTo].amountArcsIn == MAX_ARCS || randomNodeFrom == randomNodeTo) &&  stopCounter < MAX_ATTEMPTS);
 
-        if (stopCounter == MAX_ATTEMPTS) {
+        if (stopCounter >= MAX_ATTEMPTS) {
             break;
         }
 
-        add_arc(digraph,randomNodeFrom,randomNodeTo);
+        bool arcExists = false;
+
+        //ensure that an arc doesn't already exist
+        for (int a = 0; a < digraph->nodeArray[randomNodeFrom].amountArcsOut; a++) {
+            if (digraph->nodeArray[randomNodeFrom].arcsOut[a]->nodeTo->id == randomNodeTo) {
+                arcExists = true;
+            }
+        }
+
+        if (!arcExists) {
+            add_arc(digraph,randomNodeFrom,randomNodeTo);
+        }
     }
 
 

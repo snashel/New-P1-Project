@@ -1,7 +1,3 @@
-//
-// Created by Frede on 27-11-2026.
-//
-
 #include "dijkstra.h"
 #include "functions.h"
 
@@ -24,22 +20,22 @@ int dijkstra(Graph *graph, Arc **path, Node *nodeFrom, Node *nodeTo, bool direct
 
     // the length and arrayn of arcs used, index based
     int foundPath[graph->amountOfArcs];
-    int pathLength;
+    int pathLength = 0;
 
     // branching based on directionality
-    if (directional) yaxDijkstra(graph, nodeFrom->id, foundPath);
+    if (!directional) yaxDijkstra(graph, nodeFrom->id, foundPath);
 
-    else if (!directional) ejDijkstra(graph, nodeFrom->id, nodeTo->id, foundPath);
+    else if (directional) ejDijkstra(graph, nodeFrom->id, nodeTo->id, foundPath);
 
     // current node reversing found path
     Node *currentNode = nodeTo;
 
     // until the destination node is found
-    while (foundPath[currentNode->id] != nodeFrom->id) {
+    while (currentNode->id != nodeFrom->id) {
         
         Arc *arcUsed = &graph->arcArray[foundPath[currentNode->id]];
 
-        if (arcUsed->nodeTo == &graph->nodeArray[currentNode->id]) {
+        if (arcUsed->nodeTo->id == currentNode->id) {
             
             currentNode = arcUsed->nodeFrom;
 
@@ -87,18 +83,19 @@ void yaxDijkstra(Graph *graph, int nodeFrom, int *foundPath) {
     // declaring node count and visited/distances arrays
     int nodeCount = graph->amountOfNodes;
     bool nodeVisited[nodeCount];
-    int yaxWeights[nodeCount];
+    unsigned int yaxWeights[nodeCount];
 
     // setting start values
     for (int i = 0; i < nodeCount; i++) {
 
         nodeVisited[i] = false;
-        yaxWeights[i] = INT_MAX;
-        graph->nodeArray[i].distFromSrc = INT_MAX;
+        yaxWeights[i] = UINT_MAX;
+        graph->nodeArray[i].distFromSrc = SHRT_MAX;
     }
 
     // distance to itself is 0, and starts at nodeFrom
     yaxWeights[nodeFrom] = 0;
+    graph->nodeArray[nodeFrom].distFromSrc = 0;
     int currentNode = nodeFrom;
 
     // looping over all nodes in the graph node array
@@ -109,10 +106,11 @@ void yaxDijkstra(Graph *graph, int nodeFrom, int *foundPath) {
 
             // getting the arc pointer to store in path, and next node the arc goes to
             // calculating the possible new weight to the node from start node
-            Arc *currentArc = graph->nodeArray[currentNode].arcsIn[arcOut];
+            Arc *currentArc = graph->nodeArray[currentNode].arcsOut[arcOut];
             int nextNode = currentArc->nodeTo->id;
             int arcWeight = currentArc->yaxWeight;
             int possibleWeight = yaxWeights[currentNode] + arcWeight;
+            //printf("Yax weight: %d Arc weight: %d\n", yaxWeights[currentNode], arcWeight);
 
             // if the node hasnt been visited and the weight is lower, save new weight and arc used in path
             if (!nodeVisited[nextNode] && possibleWeight <= yaxWeights[nextNode]) {
@@ -202,7 +200,7 @@ void ejDijkstra(Graph *graph, int nodeFrom, int nodeTo, int *foundPath) {
             if (!nodeVisited[nextNode] && possibleDistance <= distances[nextNode]) {
 
                 distances[nextNode] = possibleDistance;
-                foundPath[nextNode] = currentNode;
+                foundPath[nextNode] = graph->nodeArray[currentNode].arcsOut[arc]->id;
             }
         }
         

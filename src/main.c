@@ -1,24 +1,42 @@
 #include "functions.h"
+#include "graphGen.h"
+#include "edmondJohnson.h"
+#include "visualization.h"
+#include "yaxiong.h"
+#include "eulerTour.h"
+
+#define NODE_AMOUNT 10
+#define EXTRA_ARC_AMOUNT 14
 
 int main(void)
 {
-    srand(time(NULL));
-    int numberArray[] = {0,1,2,3,4,5,6,7};
+    // Generate graph for edmond johnson
+    srand(SEED);
+    Graph ejGraph = create_sc_digraph(NODE_AMOUNT, EXTRA_ARC_AMOUNT);
+    printf("\n\nGraph generated with seed: %d\n", SEED);
+    //printGraph(ejGraph);
 
-    int** numbersIn = malloc(sizeof(int**));
+    // Run Edmond Johnson
+    edmond_johnson(ejGraph);
+    printf("\n\nEdmond Johnson completed\n");
+    //printGraph(ejGraph);
 
-    *numbersIn = numberArray+5;
+    // Generate graph for Yaxiong with a resat seed so it becomes identical
+    srand(SEED);
+    Graph yaxGraph = create_sc_digraph(NODE_AMOUNT, EXTRA_ARC_AMOUNT);
 
-    (*numbersIn)[1] = 50;
+    // Run Yaxiong
+    yaxiong(yaxGraph);
+    printf("\n\nYaxiong completed\n");
 
-    printf("%d",numberArray[6]);
+    //printGraph(yaxGraph);
 
+    //run_visualization(&ejGraph);
 
-
-    run_program();
+    //Perform the eulerian tour and print it
+    printEulerTour(ejGraph);
+    printEulerTour(yaxGraph);
 
     return 0;
-
-    // test
 }
 

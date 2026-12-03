@@ -3,6 +3,7 @@
 
 #define MAX_ARCS 4
 #define MAX_ARC_LENGTH 50
+#define SEED (int)time(NULL)
 
 #include <stdbool.h>
 #include <stdio.h>
@@ -26,7 +27,6 @@ struct node {
     Arc* arcsIn[MAX_ARCS];
     Arc* arcsOut[MAX_ARCS];
     unsigned short id;
-    short balance;
     unsigned short distFromSrc;
     unsigned short amountArcsIn;
     unsigned short amountArcsOut;
@@ -46,7 +46,11 @@ struct arc {
     bool residualWeight;
 };
 
-void run_program();
+void printGraph(Graph graph);
+void printPath(Node* path);
+void printNode(Node node);
+void printArc(Arc arc);
+void printEulerTour(Graph digraph);
 
 #endif //P1_FUNCTIONS_H
 
