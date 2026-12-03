@@ -261,14 +261,18 @@ void add_random_arcs(Graph *digraph,int amountOfNodes, int amountOfArcs) {
             break;
         }
 
+        bool arcExists = false;
+
         //ensure that an arc doesn't already exist
         for (int a = 0; a < digraph->nodeArray[randomNodeFrom].amountArcsOut; a++) {
             if (digraph->nodeArray[randomNodeFrom].arcsOut[a]->nodeTo->id == randomNodeTo) {
-                continue;
+                arcExists = true;
             }
         }
 
-        add_arc(digraph,randomNodeFrom,randomNodeTo);
+        if (!arcExists) {
+            add_arc(digraph,randomNodeFrom,randomNodeTo);
+        }
     }
 
 
