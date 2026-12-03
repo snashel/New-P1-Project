@@ -9,6 +9,9 @@
 #define SCREEN_WIDTH  250
 #define SCREEN_HEIGHT 250
 
+#define TEXT_SIZE 7
+#define NODE_SIZE 7
+
 
 // Do not touch.
 #define S_W SIZE_RATIO * 250
