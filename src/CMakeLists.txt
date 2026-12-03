@@ -11,7 +11,19 @@ add_library(functions
 
 target_include_directories(functions PUBLIC .)
 
+find_package(raylib QUIET)
+include(FetchContent)
+FetchContent_Declare(
+        raylib
+        GIT_REPOSITORY "https://github.com/raysan5/raylib.git"
+        GIT_TAG "master"
+        GIT_PROGRESS TRUE
+)
+FetchContent_MakeAvailable(raylib)
 
 add_executable(main main.c)
+
+target_link_libraries(main raylib)
+
 target_link_libraries(main functions)
 
