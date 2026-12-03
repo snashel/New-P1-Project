@@ -5,7 +5,7 @@
 #include "functions.h"
 
 
-void euler_tour(Graph graph);
+int euler_tour(Graph graph, unsigned short* eulerianTour);
 void construct_intree(Node* startNode);
 
 /**
