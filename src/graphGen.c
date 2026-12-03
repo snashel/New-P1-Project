@@ -97,6 +97,11 @@ void run_Tarjans_algorithm(Graph *digraph, int amountOfNodes) {
     }
 
     Tarjans_algorithm(digraph, startTime, low, stack, inStack, &stackIndex, &globalStartTime, 0);
+
+    free(startTime);
+    free(low);
+    free(stack);
+    free(inStack);
 }
 
 void Tarjans_algorithm(Graph *digraph, int *startTime, int *low, int *Stack, bool *inStack, int *stackIndex,
@@ -157,7 +162,7 @@ void run_modified_Tarjans_algorithm(Graph *digraph, int amountOfNodes) {
     //initializing the empty arrays used in the algorithm
 
     int *startTime = calloc(amountOfNodes, sizeof(int));
-    int *inverseStartTime = calloc(amountOfNodes, sizeof(int));
+    int *inverseStartTime = calloc(amountOfNodes+1, sizeof(int));
     int *low = calloc(amountOfNodes, sizeof(int));
 
     int globalStartTime = 0;
@@ -168,6 +173,11 @@ void run_modified_Tarjans_algorithm(Graph *digraph, int amountOfNodes) {
     }
 
     modified_Tarjans_algorithm(digraph, startTime, inverseStartTime, low, &globalStartTime, 0);
+
+    //remember to free
+    free(startTime);
+    free(inverseStartTime);
+    free(low);
 }
 
 void modified_Tarjans_algorithm(Graph *digraph, int *startTime, int *inverseStarttime, int *low, int *globalStartTime,
@@ -247,7 +257,7 @@ void add_random_arcs(Graph *digraph,int amountOfNodes, int amountOfArcs) {
             stopCounter++;
         }while ((digraph->nodeArray[randomNodeTo].amountArcsIn == MAX_ARCS || randomNodeFrom == randomNodeTo) &&  stopCounter < MAX_ATTEMPTS);
 
-        if (stopCounter == MAX_ATTEMPTS) {
+        if (stopCounter >= MAX_ATTEMPTS) {
             break;
         }
 
