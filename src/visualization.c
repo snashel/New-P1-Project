@@ -21,7 +21,7 @@ void run_visualization(Graph *graph) {
     }
     
     InitWindow(SCREEN_WIDTH, SCREEN_HEIGHT, "P1 - Graph");
-    SetTargetFPS(120);
+    SetTargetFPS(10);
 
     float radius = RATIO * 10.0f;
     
