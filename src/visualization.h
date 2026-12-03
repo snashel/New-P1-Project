@@ -11,6 +11,7 @@
 
 #define TEXT_SIZE 7
 #define NODE_SIZE 7
+#define GRAPH_SPEED 15
 
 
 // Do not touch.

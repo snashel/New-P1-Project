@@ -29,7 +29,7 @@ void run_visualization(Graph *graph) {
     while (!WindowShouldClose()) {
 
         float deltatime = GetFrameTime() > 0.05f ? 0.05f : GetFrameTime();
-        step_graph_frame(graph, nodesData, deltatime * 15.0f);
+        step_graph_frame(graph, nodesData, deltatime * GRAPH_SPEED);
         
         BeginDrawing();
 
