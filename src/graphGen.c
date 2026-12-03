@@ -21,10 +21,10 @@ Graph create_sc_digraph(int amountOfNodes, int amountOfArcs) {
         exit(EXIT_FAILURE);
     }
 
-    printf("creating spanning tree\n");
+    // printf("creating spanning tree\n");
     spanning_tree(digraph, amountOfNodes);
 
-    printf("making strongly connected\n");
+    // printf("making strongly connected\n");
     run_modified_Tarjans_algorithm(digraph, amountOfNodes);
 
     //add this if graph is not strongly connected
@@ -32,7 +32,7 @@ Graph create_sc_digraph(int amountOfNodes, int amountOfArcs) {
     //run_Tarjans_algorithm(digraph, amountOfNodes);
 
 
-    printf("adding random arcs");
+    // printf("adding random arcs");
     add_random_arcs(digraph,amountOfNodes,amountOfArcs);
 
     return *digraph;
@@ -261,14 +261,18 @@ void add_random_arcs(Graph *digraph,int amountOfNodes, int amountOfArcs) {
             break;
         }
 
+        bool arcExists = false;
+
         //ensure that an arc doesn't already exist
         for (int a = 0; a < digraph->nodeArray[randomNodeFrom].amountArcsOut; a++) {
             if (digraph->nodeArray[randomNodeFrom].arcsOut[a]->nodeTo->id == randomNodeTo) {
-                continue;
+                arcExists = true;
             }
         }
 
-        add_arc(digraph,randomNodeFrom,randomNodeTo);
+        if (!arcExists) {
+            add_arc(digraph,randomNodeFrom,randomNodeTo);
+        }
     }
 
 

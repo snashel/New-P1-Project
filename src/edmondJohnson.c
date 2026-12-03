@@ -118,17 +118,17 @@ void circulation_problem(Graph stronglyConnectedDigraph, Node **positiveDegreeNo
         // Use the two arrays to send
         currentPositiveNode = odd_node(positiveDegreeNodes, oddInDegreeNodeAmount);
         if (currentPositiveNode == NULL) {
-            printf("All positive degree nodes are now balanced \n");
+            // printf("All positive degree nodes are now balanced \n");
         }
 
         currentNegativeNode = odd_node(negativeDegreeNodes, oddOutDegreeNodeAmount);
         if (currentNegativeNode == NULL) {
-            printf("All negative degree nodes are now balanced \n");
+            //printf("All negative degree nodes are now balanced \n");
         }
 
         // Check if all nodes now are balanced
         if (currentPositiveNode == NULL && currentNegativeNode == NULL) {
-            printf("ALL NODES ARE BALANCED\n");
+            //printf("ALL NODES ARE BALANCED\n");
             break;
         }
 
@@ -174,7 +174,7 @@ void edmond_johnson(Graph stronglyConnectedDigraph) {
                                       &oddOutDegreeNodeAmount);
 
         circulation_problem(stronglyConnectedDigraph, positiveDegreeNodes, negativeDegreeNodes, oddInDegreeNodeAmount, oddOutDegreeNodeAmount);
-        //int* eulerianTour;
+        //int* eulerianTour = malloc(sizeof(int) * eulerianTourLength(stronglyConnectedDigraph));
         //eulerianTour = eulerian_tour(stronglyConnectedDigraph, &totalLength); Perform eulerian tour
         //free(eulerianTour);
     }
