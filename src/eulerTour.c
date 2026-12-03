@@ -17,15 +17,7 @@
  *  from a vertex in V(G) - V(T) to a vertex in T; repeat until T spans Graph.
  *
  **/
-void euler_tour(Graph graph) { // Currently missing return type and test functionality.
-
-    // Get total flow to calculate amount of space needed for the path
-    int totalFlow = 0;
-    for (int i = 0; i < graph.amountOfArcs; i++) {
-        totalFlow += graph.arcArray[i].flow;
-    }
-
-    unsigned short* eulerianTour = malloc(sizeof(unsigned short)*totalFlow + 1);
+int euler_tour(Graph graph, unsigned short* eulerianTour) { // Currently missing return type and test functionality.
 
     short labelCount; // loops around n shit
 
@@ -50,8 +42,8 @@ void euler_tour(Graph graph) { // Currently missing return type and test functio
         }
     }
     eulerianTour[0] = startNode->id; // make sure the first position of the array is the start node.
-    int totalLength = construct_euler_tour(startNode, eulerianTour, 0);
 
+    return construct_euler_tour(startNode, eulerianTour, 0); // Returns the total length of the tour.
 }
 
 void construct_intree(Node* startNode) {
