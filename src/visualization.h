@@ -12,11 +12,12 @@
 
 #define TEXT_SIZE   30     // int;   Pixels height i assume? 
 #define NODE_RADIUS 30.0f  // float; Node radius
-#define ARC_EXTEND  4.5f   // float; Arc length graph multiplier
+#define ARC_EXTEND  5.0f   // float; Arc length graph multiplier
 #define LINE_THICK  4.0f   // float; Line thickness (idk if pixels)
 #define ARROW_SIZE  20.0f  // float; Directional arrow height
 #define GRAPH_SPEED 15     // int;   Speed to make graph settle
-#define EULER_WAIT  1.5f   // float; Wait time in seconds before next arc in euler tour 
+#define NODE_PUSH   1.1f   // float; Each nodes repulsion force
+#define EULER_WAIT  0.4f   // float; Wait time in seconds before next arc in euler tour 
 
 
 // Do not touch.

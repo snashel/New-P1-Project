@@ -27,6 +27,8 @@ void run_visualization(Graph *graph, unsigned short *path, int pathLength) {
     int pathIndex = 0;
     unsigned short nodeFromID = 0;
     unsigned short nodeToID   = 0;
+    unsigned short arcLength  = 0;
+    int totalArcLength = 0;
 
     float timer = 0.0f;
     float totalVelocity = 1.0f;
@@ -55,12 +57,22 @@ void run_visualization(Graph *graph, unsigned short *path, int pathLength) {
             timer -= EULER_WAIT;
             nodeFromID = path[pathIndex];
             nodeToID   = path[pathIndex + 1];
+
+            for (unsigned short arc = 0; arc < graph->nodeArray[nodeFromID].amountArcsOut; arc++) {
+
+                if (graph->nodeArray[nodeFromID].arcsOut[arc]->nodeTo->id == nodeToID) {
+
+                    arcLength = graph->nodeArray[nodeFromID].arcsOut[arc]->length;
+                    totalArcLength += arcLength;
+                }
+            }
+            
             pathIndex++;
         }
         
         BeginDrawing();
 
-        ClearBackground(WHITE);
+        ClearBackground(RAYWHITE);
         
         for (int i = 0; i < graph->amountOfArcs; i++) {
 
@@ -76,6 +88,9 @@ void run_visualization(Graph *graph, unsigned short *path, int pathLength) {
         }
 
         if (!totalVelocity && nodeFromID != nodeToID) drawEulerTourStep(nodesData, nodeFromID, nodeToID);
+
+        DrawText(TextFormat("Total length: %d", totalArcLength), 10, 10, TEXT_SIZE, BLACK);
+        DrawText(TextFormat(" Arc length:  %d", arcLength), 10, 10 + TEXT_SIZE, TEXT_SIZE, BLACK);
         
         EndDrawing();
     }
@@ -86,10 +101,9 @@ void run_visualization(Graph *graph, unsigned short *path, int pathLength) {
 
 void step_graph_frame(Graph *graph, NodePos *nodesData, float deltatime) {
 
-    float edgeSpring = 0.80f;
     float gravity = 0.20f;
     float damping = 0.02f;
-    float restSpeed = 0.5f;
+    float restSpeed = 0.2f;
 
     float typicalRest = 0.0f;
     
@@ -100,7 +114,7 @@ void step_graph_frame(Graph *graph, NodePos *nodesData, float deltatime) {
 
     typicalRest /= graph->amountOfArcs;
     
-    float nodeRepulsion = edgeSpring * typicalRest * typicalRest;
+    float nodeRepulsion = NODE_PUSH * typicalRest * typicalRest;
 
     
     for (int nodeFrom = 0; nodeFrom < graph->amountOfNodes; nodeFrom++) {
@@ -127,7 +141,7 @@ void step_graph_frame(Graph *graph, NodePos *nodesData, float deltatime) {
         float distance = Vector2Length(difference) + 0.0001f;
 
         float stretch = distance - graph->arcArray[edge].length * ARC_EXTEND;
-        float pullForce = edgeSpring * stretch;
+        float pullForce = NODE_PUSH * stretch;
 
         Vector2 changedVelocity = Vector2Scale(difference, (pullForce / distance) * deltatime);
 
@@ -179,9 +193,9 @@ void drawCurvedLine(Vector2 nodeFromXY, Vector2 nodeToXY, Color color) {
 
 void drawEulerTourStep(NodePos *nodesData, unsigned short nodeFromID, unsigned short nodeToID) {
 
-    drawCurvedLine(nodesData[nodeFromID].coords, nodesData[nodeToID].coords, GREEN);
+    drawCurvedLine(nodesData[nodeFromID].coords, nodesData[nodeToID].coords, GOLD);
     DrawCircle(nodesData[nodeFromID].coords.x, nodesData[nodeFromID].coords.y, NODE_RADIUS, RED );
-    DrawCircle(nodesData[ nodeToID ].coords.x, nodesData[ nodeToID ].coords.y, NODE_RADIUS, GOLD);
+    DrawCircle(nodesData[ nodeToID ].coords.x, nodesData[ nodeToID ].coords.y, NODE_RADIUS, GREEN);
     DrawText(TextFormat("%d", nodeFromID), nodesData[nodeFromID].coords.x - NODE_RADIUS * 0.5f + 1, nodesData[nodeFromID].coords.y - NODE_RADIUS * 0.5f + 1, TEXT_SIZE, BLACK);
     DrawText(TextFormat("%d",  nodeToID ), nodesData[ nodeToID ].coords.x - NODE_RADIUS * 0.5f + 1, nodesData[ nodeToID ].coords.y - NODE_RADIUS * 0.5f + 1, TEXT_SIZE, BLACK);
     
