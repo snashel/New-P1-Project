@@ -5,8 +5,8 @@
 #include "yaxiong.h"
 #include "eulerTour.h"
 
-#define NODE_AMOUNT 10
-#define EXTRA_ARC_AMOUNT 14
+#define NODE_AMOUNT 20
+#define EXTRA_ARC_AMOUNT 40
 
 int main(void)
 {
@@ -29,7 +29,7 @@ int main(void)
     yaxiong(yaxGraph);
     printf("\n\nYaxiong completed\n");
 
-    //printGraph(yaxGraph);
+    printGraph(yaxGraph);
 
     //run_visualization(&ejGraph);
 
