@@ -71,8 +71,8 @@ void run_visualization(Graph *graph, unsigned short *path, int pathLength) {
 
         for (int i = 0; i < graph->amountOfNodes; i++) {
             
-            DrawCircle(nodesData[i].coords.x, nodesData[i].coords.y, NODE_SIZE, BLUE);
-            DrawText(TextFormat("%d", i), nodesData[i].coords.x - (float)NODE_SIZE / 2 + 1, nodesData[i].coords.y - (float)NODE_SIZE / 2 + 1, TEXT_SIZE, BLACK);
+            DrawCircle(nodesData[i].coords.x, nodesData[i].coords.y, NODE_RADIUS, BLUE);
+            DrawText(TextFormat("%d", i), nodesData[i].coords.x - NODE_RADIUS * 0.5f + 1, nodesData[i].coords.y - NODE_RADIUS * 0.5f + 1, TEXT_SIZE, BLACK);
         }
 
         if (!totalVelocity && nodeFromID != nodeToID) drawEulerTourStep(nodesData, nodeFromID, nodeToID);
@@ -135,7 +135,7 @@ void step_graph_frame(Graph *graph, NodePos *nodesData, float deltatime) {
         nodesData[nodeTo].velocity = Vector2Subtract(nodesData[nodeTo].velocity, changedVelocity);
     }
 
-    Vector2 screenCenter = { (float)SCREEN_WIDTH * 0.5f, (float)SCREEN_HEIGHT * 0.5f };
+    Vector2 screenCenter = { SCREEN_WIDTH * 0.5f, SCREEN_HEIGHT * 0.5f };
     float slowdown = powf(damping, deltatime);
     float restspeedSquared = restSpeed * restSpeed;
 
@@ -171,8 +171,8 @@ void drawCurvedLine(Vector2 nodeFromXY, Vector2 nodeToXY, Color color) {
 
     Vector2 lineMiddle = Vector2Lerp(middle, dragPoint, 0.5f);
     Vector2 arrowBottom = Vector2Subtract(lineMiddle, Vector2Scale(direction, ARROW_SIZE));
-    Vector2 arrowLeft = Vector2Add(arrowBottom, Vector2Scale(perpendicular, (float)ARROW_SIZE / 2));
-    Vector2 arrowRight = Vector2Subtract(arrowBottom, Vector2Scale(perpendicular, (float)ARROW_SIZE / 2));
+    Vector2 arrowLeft = Vector2Add(arrowBottom, Vector2Scale(perpendicular, ARROW_SIZE * 0.5f));
+    Vector2 arrowRight = Vector2Subtract(arrowBottom, Vector2Scale(perpendicular, ARROW_SIZE * 0.5f));
 
     DrawTriangle(lineMiddle, arrowLeft, arrowRight, color);
 }
@@ -180,9 +180,9 @@ void drawCurvedLine(Vector2 nodeFromXY, Vector2 nodeToXY, Color color) {
 void drawEulerTourStep(NodePos *nodesData, unsigned short nodeFromID, unsigned short nodeToID) {
 
     drawCurvedLine(nodesData[nodeFromID].coords, nodesData[nodeToID].coords, GREEN);
-    DrawCircle(nodesData[nodeFromID].coords.x, nodesData[nodeFromID].coords.y, NODE_SIZE, RED );
-    DrawCircle(nodesData[ nodeToID ].coords.x, nodesData[ nodeToID ].coords.y, NODE_SIZE, GOLD);
-    DrawText(TextFormat("%d", nodeFromID), nodesData[nodeFromID].coords.x - (float)NODE_SIZE / 2 + 1, nodesData[nodeFromID].coords.y - (float)NODE_SIZE / 2 + 1, TEXT_SIZE, BLACK);
-    DrawText(TextFormat("%d",  nodeToID ), nodesData[ nodeToID ].coords.x - (float)NODE_SIZE / 2 + 1, nodesData[ nodeToID ].coords.y - (float)NODE_SIZE / 2 + 1, TEXT_SIZE, BLACK);
+    DrawCircle(nodesData[nodeFromID].coords.x, nodesData[nodeFromID].coords.y, NODE_RADIUS, RED );
+    DrawCircle(nodesData[ nodeToID ].coords.x, nodesData[ nodeToID ].coords.y, NODE_RADIUS, GOLD);
+    DrawText(TextFormat("%d", nodeFromID), nodesData[nodeFromID].coords.x - NODE_RADIUS * 0.5f + 1, nodesData[nodeFromID].coords.y - NODE_RADIUS * 0.5f + 1, TEXT_SIZE, BLACK);
+    DrawText(TextFormat("%d",  nodeToID ), nodesData[ nodeToID ].coords.x - NODE_RADIUS * 0.5f + 1, nodesData[ nodeToID ].coords.y - NODE_RADIUS * 0.5f + 1, TEXT_SIZE, BLACK);
     
 }

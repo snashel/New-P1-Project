@@ -7,16 +7,16 @@
 
 
 // Configs for visualization
-#define SCREEN_WIDTH  900
-#define SCREEN_HEIGHT 900
+#define SCREEN_WIDTH  900  // int;   Pixels the tall way
+#define SCREEN_HEIGHT 900  // int;   Pixels the long way
 
-#define TEXT_SIZE   30
-#define NODE_SIZE   30
-#define ARC_EXTEND  5
-#define LINE_THICK  4
-#define ARROW_SIZE  20
-#define GRAPH_SPEED 15
-#define EULER_WAIT  1.5f
+#define TEXT_SIZE   30     // int;   Pixels height i assume? 
+#define NODE_RADIUS 30.0f  // float; Node radius
+#define ARC_EXTEND  4.5f   // float; Arc length graph multiplier
+#define LINE_THICK  4.0f   // float; Line thickness (idk if pixels)
+#define ARROW_SIZE  20.0f  // float; Directional arrow height
+#define GRAPH_SPEED 15     // int;   Speed to make graph settle
+#define EULER_WAIT  1.5f   // float; Wait time in seconds before next arc in euler tour 
 
 
 // Do not touch.
