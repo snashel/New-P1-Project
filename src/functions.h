@@ -40,7 +40,7 @@ struct arc {
     unsigned short length;
     unsigned short flow;
     short yaxWeight;
-    short inTreeLabel;
+    unsigned short inTreeLabel;
     int yaxR;
     bool isUsedInTree;
     bool residualWeight;
