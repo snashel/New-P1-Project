@@ -113,7 +113,7 @@ void run_visualization(Graph *graph, unsigned short *path, int pathLength) {
             DrawText(TextFormat("%d", i), nodesData[i].coords.x - NODE_RADIUS * 0.5f + 1, nodesData[i].coords.y - NODE_RADIUS * 0.5f + 1, TEXT_SIZE, BLACK);
         }
 
-        if (!totalVelocity && nodeFromID != nodeToID) drawEulerTourStep(nodesData, nodeFromID, nodeToID);
+        if (nodeFromID != nodeToID) drawEulerTourStep(nodesData, nodeFromID, nodeToID);
 
         DrawText(TextFormat("Total length: %d", totalArcLength), 10, 10, TEXT_SIZE, BLACK);
         DrawText(TextFormat(" Arc length:  %d", arcLength), 10, 10 + TEXT_SIZE, TEXT_SIZE, BLACK);

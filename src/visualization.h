@@ -7,7 +7,7 @@
 
 
 // Configs for visualization
-#define SCREEN_WIDTH  900  // int;   Pixels the tall way
+#define SCREEN_WIDTH  1800  // int;   Pixels the tall way
 #define SCREEN_HEIGHT 900  // int;   Pixels the long way
 
 #define TEXT_SIZE   30     // int;   Pixels height i assume? 
