@@ -30,6 +30,10 @@ void run_visualization(Graph *graph, unsigned short *path, int pathLength) {
     unsigned short arcLength  = 0;
     int totalArcLength = 0;
 
+    Vector2 mouseCoords = { 0.0f, 0.0f };
+    unsigned short movedNodeID;
+    bool moveNode = false;
+
     float timer = 0.0f;
     float totalVelocity = 1.0f;
     
@@ -68,6 +72,28 @@ void run_visualization(Graph *graph, unsigned short *path, int pathLength) {
             }
             
             pathIndex++;
+        }
+
+        mouseCoords = GetMousePosition();
+
+        if (moveNode) {
+
+            nodesData[movedNodeID].coords = mouseCoords;
+            totalVelocity = 1.0f;
+            
+            if (IsMouseButtonReleased(MOUSE_BUTTON_LEFT)) moveNode = false;
+        }
+        
+        else if (IsMouseButtonDown(MOUSE_BUTTON_LEFT)) {
+            
+            for (int node = 0; node < graph->amountOfNodes; node++) {
+    
+                if (CheckCollisionPointCircle(mouseCoords, nodesData[node].coords, NODE_RADIUS)) {
+    
+                    moveNode = true;
+                    movedNodeID = node;
+                } 
+            }
         }
         
         BeginDrawing();
