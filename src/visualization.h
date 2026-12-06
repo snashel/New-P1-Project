@@ -7,7 +7,7 @@
 
 
 // Configs for visualization
-#define SCREEN_WIDTH  1800  // int;   Pixels the tall way
+#define SCREEN_WIDTH  1200  // int;   Pixels the tall way
 #define SCREEN_HEIGHT 900  // int;   Pixels the long way
 
 #define TEXT_SIZE   30     // int;   Pixels height i assume? 
@@ -17,12 +17,13 @@
 #define ARROW_SIZE  20.0f  // float; Directional arrow height
 #define GRAPH_SPEED 15     // int;   Speed to make graph settle
 #define NODE_PUSH   1.1f   // float; Each nodes repulsion force
-#define EULER_WAIT  1.0f   // float; Wait time in seconds before next arc in euler tour 
+#define EULER_WAIT  1.0f   // float; Start wait time in seconds before next arc in euler tour 
 #define BUTTON_SIZE 35.0f  // float; Size of the path control buttons
 
 
 // Do not touch.
 
+typedef enum { NEXT, PREVIOUS, PAUSE, NODE, INCR, DECR, PATH, NOTHING } buttonState;
 
 typedef struct nodepos {
 
