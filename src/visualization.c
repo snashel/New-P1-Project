@@ -151,6 +151,7 @@ void run_visualization(Graph *graph, unsigned short *path, int pathLength) {
             }
 
             paused = (paused && pressedButton == NOTHING) ? false : true;
+            pressedButton = NOTHING;
             timer = 0.1f;
         }
 
