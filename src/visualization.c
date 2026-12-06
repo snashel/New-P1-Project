@@ -1,9 +1,5 @@
 
 #include "visualization.h"
-#include "functions.h"
-#include <math.h>
-#include <raylib.h>
-#include <raymath.h>
 
 
 void run_visualization(Graph *graph, unsigned short *path, int pathLength) {
@@ -77,7 +73,7 @@ void run_visualization(Graph *graph, unsigned short *path, int pathLength) {
             }
         }
         
-        if (!totalVelocity && timer >= EULER_WAIT && pathIndex < pathLength && !paused) {
+        if (!totalVelocity && timer >= EULER_WAIT && pathIndex < pathLength - 1 && !paused) {
 
             pathIndex++;
             timer -= EULER_WAIT;
@@ -96,7 +92,7 @@ void run_visualization(Graph *graph, unsigned short *path, int pathLength) {
 
         else if (clickNext) {
 
-            if (CheckCollisionPointTriangle(mouseCoords, nBtnL, nBtnR, nBtnT) && IsMouseButtonReleased(MOUSE_BUTTON_LEFT) && pathIndex < pathLength) {
+            if (CheckCollisionPointTriangle(mouseCoords, nBtnL, nBtnR, nBtnT) && IsMouseButtonReleased(MOUSE_BUTTON_LEFT) && pathIndex < pathLength - 1) {
 
                 pathIndex++;
                 totalArcLength += arcLength(graph, path[pathIndex - 1], path[pathIndex]);
@@ -109,7 +105,7 @@ void run_visualization(Graph *graph, unsigned short *path, int pathLength) {
 
         else if (clickLast) {
 
-            if (CheckCollisionPointTriangle(mouseCoords, lBtnR, lBtnT, lBtnL) && IsMouseButtonReleased(MOUSE_BUTTON_LEFT) && pathIndex > 1) {
+            if (CheckCollisionPointTriangle(mouseCoords, lBtnR, lBtnT, lBtnL) && IsMouseButtonReleased(MOUSE_BUTTON_LEFT) && pathIndex > 0) {
 
                 pathIndex--;
                 totalArcLength -= arcLength(graph, path[pathIndex], path[pathIndex + 1]);
@@ -153,6 +149,10 @@ void run_visualization(Graph *graph, unsigned short *path, int pathLength) {
             
             nodeFromID = path[pathIndex - 1];
             nodeToID   = path[pathIndex];
+        } 
+        else {
+            
+            nodeFromID = nodeToID = 0;
         }
         
         BeginDrawing();
@@ -176,7 +176,7 @@ void run_visualization(Graph *graph, unsigned short *path, int pathLength) {
 
         DrawText(TextFormat("Total length:  %d", totalArcLength), 10, 10, TEXT_SIZE, BLACK);
         DrawText(TextFormat(" Arc length:   %d", totalArcLength != 0 ? arcLength(graph, path[pathIndex - 1], path[pathIndex]) : 0), 10, 10 + TEXT_SIZE, TEXT_SIZE, BLACK);
-        DrawText(TextFormat(" Arcs cleared: %d / %d", pathIndex, pathLength), 10, 10 + TEXT_SIZE * 2, TEXT_SIZE, BLACK);
+        DrawText(TextFormat(" Arcs cleared: %d / %d", pathIndex, pathLength - 1), 10, 10 + TEXT_SIZE * 2, TEXT_SIZE, BLACK);
         if (paused) DrawText("PAUSED", SCREEN_WIDTH / 2 - 50, 10, TEXT_SIZE, BLACK);
 
         DrawCircle(pBtnC.x, pBtnC.y, BUTTON_SIZE, paused == true ? RED : GREEN);
