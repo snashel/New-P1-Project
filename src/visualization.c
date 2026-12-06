@@ -8,6 +8,9 @@
 void run_visualization(Graph *graph, unsigned short *path, int pathLength) {
 
     srand(1);
+
+    for (int i = 0; i < pathLength; i++) printf(" - %d", path[i]);
+    printf("\n");
     
     NodePos *nodesData = (NodePos *)malloc(graph->amountOfNodes * sizeof(NodePos));
 
@@ -32,7 +35,25 @@ void run_visualization(Graph *graph, unsigned short *path, int pathLength) {
 
     Vector2 mouseCoords = { 0.0f, 0.0f };
     unsigned short movedNodeID;
-    bool moveNode = false;
+    bool moveNode   = false;
+    
+    bool clickPause = false;
+    Vector2 pBtnC = {.x = SCREEN_WIDTH * 0.5f, .y = SCREEN_HEIGHT - BUTTON_SIZE - 3.0f};
+    
+    bool clickNext = false;
+    Vector2 nBtnT = {.x = pBtnC.x + (5.0f + BUTTON_SIZE * 3.0f), .y = pBtnC.y},
+            nBtnR = {.x = pBtnC.x + (5.0f + BUTTON_SIZE), .y = pBtnC.y + BUTTON_SIZE},
+            nBtnL = {.x = pBtnC.x + (5.0f + BUTTON_SIZE), .y = pBtnC.y - BUTTON_SIZE};
+            
+    bool clickLast = false;
+    Vector2 lBtnT = {.x = pBtnC.x - (5.0f + BUTTON_SIZE * 3.0f), .y = pBtnC.y},
+            lBtnR = {.x = pBtnC.x - (5.0f + BUTTON_SIZE), .y = pBtnC.y + BUTTON_SIZE},
+            lBtnL = {.x = pBtnC.x - (5.0f + BUTTON_SIZE), .y = pBtnC.y - BUTTON_SIZE};
+
+    printf(" Next: T(%f,%f) - L(%f,%f) - R(%f,%f)\n", nBtnT.x, nBtnT.y, nBtnL.x, nBtnL.y, nBtnR.x, nBtnR.y);
+    printf(" Last: T(%f,%f) - L(%f,%f) - R(%f,%f)\n", lBtnT.x, lBtnT.y, lBtnL.x, lBtnL.y, lBtnR.x, lBtnR.y);
+            
+    bool paused = false;
 
     float timer = 0.0f;
     float totalVelocity = 1.0f;
@@ -56,11 +77,12 @@ void run_visualization(Graph *graph, unsigned short *path, int pathLength) {
             }
         }
         
-        if (!totalVelocity && timer >= EULER_WAIT && pathIndex < pathLength - 1) {
+        if (!totalVelocity && timer >= EULER_WAIT && pathIndex < pathLength && !paused) {
 
+            pathIndex++;
             timer -= EULER_WAIT;
-            nodeFromID = path[pathIndex];
-            nodeToID   = path[pathIndex + 1];
+            nodeFromID = path[pathIndex - 1];
+            nodeToID   = path[pathIndex];
 
             for (unsigned short arc = 0; arc < graph->nodeArray[nodeFromID].amountArcsOut; arc++) {
 
@@ -70,8 +92,6 @@ void run_visualization(Graph *graph, unsigned short *path, int pathLength) {
                     totalArcLength += arcLength;
                 }
             }
-            
-            pathIndex++;
         }
 
         mouseCoords = GetMousePosition();
@@ -83,17 +103,61 @@ void run_visualization(Graph *graph, unsigned short *path, int pathLength) {
             
             if (IsMouseButtonReleased(MOUSE_BUTTON_LEFT)) moveNode = false;
         }
+
+        else if (clickNext) {
+
+            if (CheckCollisionPointTriangle(mouseCoords, nBtnL, nBtnR, nBtnT) && IsMouseButtonReleased(MOUSE_BUTTON_LEFT) && pathIndex < pathLength) {
+
+                pathIndex++;
+                clickNext = false;
+                timer = 0.1f;
+            }
+            else if (IsMouseButtonReleased(MOUSE_BUTTON_LEFT)) clickNext = false;
+        }
+
+        else if (clickLast) {
+
+            if (CheckCollisionPointTriangle(mouseCoords, lBtnR, lBtnT, lBtnL) && IsMouseButtonReleased(MOUSE_BUTTON_LEFT) && pathIndex > 1) {
+
+                pathIndex--;
+                clickLast = false;
+                timer = 0.1f;
+            }
+            else if (IsMouseButtonReleased(MOUSE_BUTTON_LEFT)) clickLast = false;
+        }
+
+        else if (clickPause) {
+
+            if (CheckCollisionPointCircle(mouseCoords, pBtnC, BUTTON_SIZE) && IsMouseButtonReleased(MOUSE_BUTTON_LEFT)) {
+
+                clickPause = false;
+                paused = paused == true ? false : true;
+                timer = 0.1f;
+            }
+            else if (IsMouseButtonReleased(MOUSE_BUTTON_LEFT)) clickPause = false;
+        }
         
         else if (IsMouseButtonDown(MOUSE_BUTTON_LEFT)) {
-            
-            for (int node = 0; node < graph->amountOfNodes; node++) {
-    
-                if (CheckCollisionPointCircle(mouseCoords, nodesData[node].coords, NODE_RADIUS)) {
-    
-                    moveNode = true;
-                    movedNodeID = node;
-                } 
+
+            if (CheckCollisionPointTriangle(mouseCoords, nBtnL, nBtnR, nBtnT)) clickNext = true;
+            else if (CheckCollisionPointTriangle(mouseCoords, lBtnR, lBtnT, lBtnL)) clickLast = true;
+            else if (CheckCollisionPointCircle(mouseCoords, pBtnC, BUTTON_SIZE)) clickPause = true;
+            else {
+                for (int node = 0; node < graph->amountOfNodes; node++) {
+        
+                    if (CheckCollisionPointCircle(mouseCoords, nodesData[node].coords, NODE_RADIUS)) {
+        
+                        moveNode = true;
+                        movedNodeID = node;
+                    } 
+                }
             }
+        }
+
+        if (clickNext || clickLast) {
+            
+            nodeFromID = path[pathIndex - 1];
+            nodeToID   = path[pathIndex];
         }
         
         BeginDrawing();
@@ -115,8 +179,13 @@ void run_visualization(Graph *graph, unsigned short *path, int pathLength) {
 
         if (nodeFromID != nodeToID) drawEulerTourStep(nodesData, nodeFromID, nodeToID);
 
-        DrawText(TextFormat("Total length: %d", totalArcLength), 10, 10, TEXT_SIZE, BLACK);
-        DrawText(TextFormat(" Arc length:  %d", arcLength), 10, 10 + TEXT_SIZE, TEXT_SIZE, BLACK);
+        DrawText(TextFormat("Total length:  %d", totalArcLength), 10, 10, TEXT_SIZE, BLACK);
+        DrawText(TextFormat(" Arc length:   %d", arcLength), 10, 10 + TEXT_SIZE, TEXT_SIZE, BLACK);
+        DrawText(TextFormat(" Arcs cleared: %d / %d", pathIndex, pathLength), 10, 10 + TEXT_SIZE * 2, TEXT_SIZE, BLACK);
+
+        DrawCircle(pBtnC.x, pBtnC.y, BUTTON_SIZE, paused == true ? RED : GREEN);
+        DrawTriangle(nBtnT, nBtnL, nBtnR, BLACK);
+        DrawTriangle(lBtnT, lBtnR, lBtnL, BLACK);   
         
         EndDrawing();
     }

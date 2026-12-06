@@ -18,6 +18,7 @@
 #define GRAPH_SPEED 15     // int;   Speed to make graph settle
 #define NODE_PUSH   1.1f   // float; Each nodes repulsion force
 #define EULER_WAIT  1.0f   // float; Wait time in seconds before next arc in euler tour 
+#define BUTTON_SIZE 20.0f
 
 
 // Do not touch.
