@@ -18,7 +18,7 @@
 #define GRAPH_SPEED 15     // int;   Speed to make graph settle
 #define NODE_PUSH   1.1f   // float; Each nodes repulsion force
 #define EULER_WAIT  1.0f   // float; Wait time in seconds before next arc in euler tour 
-#define BUTTON_SIZE 20.0f
+#define BUTTON_SIZE 50.0f  // float; Size of the path control buttons
 
 
 // Do not touch.
@@ -32,6 +32,7 @@ typedef struct nodepos {
 } NodePos;
 
 void run_visualization(Graph *graph, unsigned short *path, int pathLength);
+int arcLength(Graph *graph, unsigned short nodeFromID, unsigned short nodeToID);
 void step_graph_frame(Graph *graph, NodePos *nodesData, float deltatime);
 void drawCurvedLine(Vector2 nodeFromXY, Vector2 nodeToXY, Color color);
 void drawEulerTourStep(NodePos *nodesData, unsigned short nodeFromID, unsigned short nodeToID);

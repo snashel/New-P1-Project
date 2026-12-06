@@ -1,5 +1,6 @@
 
 #include "visualization.h"
+#include "functions.h"
 #include <math.h>
 #include <raylib.h>
 #include <raymath.h>
@@ -30,7 +31,6 @@ void run_visualization(Graph *graph, unsigned short *path, int pathLength) {
     int pathIndex = 0;
     unsigned short nodeFromID = 0;
     unsigned short nodeToID   = 0;
-    unsigned short arcLength  = 0;
     int totalArcLength = 0;
 
     Vector2 mouseCoords = { 0.0f, 0.0f };
@@ -53,7 +53,7 @@ void run_visualization(Graph *graph, unsigned short *path, int pathLength) {
     printf(" Next: T(%f,%f) - L(%f,%f) - R(%f,%f)\n", nBtnT.x, nBtnT.y, nBtnL.x, nBtnL.y, nBtnR.x, nBtnR.y);
     printf(" Last: T(%f,%f) - L(%f,%f) - R(%f,%f)\n", lBtnT.x, lBtnT.y, lBtnL.x, lBtnL.y, lBtnR.x, lBtnR.y);
             
-    bool paused = false;
+    bool paused = true;
 
     float timer = 0.0f;
     float totalVelocity = 1.0f;
@@ -81,17 +81,7 @@ void run_visualization(Graph *graph, unsigned short *path, int pathLength) {
 
             pathIndex++;
             timer -= EULER_WAIT;
-            nodeFromID = path[pathIndex - 1];
-            nodeToID   = path[pathIndex];
-
-            for (unsigned short arc = 0; arc < graph->nodeArray[nodeFromID].amountArcsOut; arc++) {
-
-                if (graph->nodeArray[nodeFromID].arcsOut[arc]->nodeTo->id == nodeToID) {
-
-                    arcLength = graph->nodeArray[nodeFromID].arcsOut[arc]->length;
-                    totalArcLength += arcLength;
-                }
-            }
+            totalArcLength += arcLength(graph, path[pathIndex - 1], path[pathIndex]);
         }
 
         mouseCoords = GetMousePosition();
@@ -109,8 +99,10 @@ void run_visualization(Graph *graph, unsigned short *path, int pathLength) {
             if (CheckCollisionPointTriangle(mouseCoords, nBtnL, nBtnR, nBtnT) && IsMouseButtonReleased(MOUSE_BUTTON_LEFT) && pathIndex < pathLength) {
 
                 pathIndex++;
+                totalArcLength += arcLength(graph, path[pathIndex - 1], path[pathIndex]);
                 clickNext = false;
                 timer = 0.1f;
+                paused = true;
             }
             else if (IsMouseButtonReleased(MOUSE_BUTTON_LEFT)) clickNext = false;
         }
@@ -120,8 +112,10 @@ void run_visualization(Graph *graph, unsigned short *path, int pathLength) {
             if (CheckCollisionPointTriangle(mouseCoords, lBtnR, lBtnT, lBtnL) && IsMouseButtonReleased(MOUSE_BUTTON_LEFT) && pathIndex > 1) {
 
                 pathIndex--;
+                totalArcLength -= arcLength(graph, path[pathIndex], path[pathIndex + 1]);
                 clickLast = false;
                 timer = 0.1f;
+                paused = true;
             }
             else if (IsMouseButtonReleased(MOUSE_BUTTON_LEFT)) clickLast = false;
         }
@@ -149,12 +143,13 @@ void run_visualization(Graph *graph, unsigned short *path, int pathLength) {
         
                         moveNode = true;
                         movedNodeID = node;
+                        paused = true;
                     } 
                 }
             }
         }
 
-        if (clickNext || clickLast) {
+        if (pathIndex) {
             
             nodeFromID = path[pathIndex - 1];
             nodeToID   = path[pathIndex];
@@ -180,8 +175,9 @@ void run_visualization(Graph *graph, unsigned short *path, int pathLength) {
         if (nodeFromID != nodeToID) drawEulerTourStep(nodesData, nodeFromID, nodeToID);
 
         DrawText(TextFormat("Total length:  %d", totalArcLength), 10, 10, TEXT_SIZE, BLACK);
-        DrawText(TextFormat(" Arc length:   %d", arcLength), 10, 10 + TEXT_SIZE, TEXT_SIZE, BLACK);
+        DrawText(TextFormat(" Arc length:   %d", totalArcLength != 0 ? arcLength(graph, path[pathIndex - 1], path[pathIndex]) : 0), 10, 10 + TEXT_SIZE, TEXT_SIZE, BLACK);
         DrawText(TextFormat(" Arcs cleared: %d / %d", pathIndex, pathLength), 10, 10 + TEXT_SIZE * 2, TEXT_SIZE, BLACK);
+        if (paused) DrawText("PAUSED", SCREEN_WIDTH / 2 - 50, 10, TEXT_SIZE, BLACK);
 
         DrawCircle(pBtnC.x, pBtnC.y, BUTTON_SIZE, paused == true ? RED : GREEN);
         DrawTriangle(nBtnT, nBtnL, nBtnR, BLACK);
@@ -191,6 +187,21 @@ void run_visualization(Graph *graph, unsigned short *path, int pathLength) {
     }
 
     CloseWindow();
+}
+
+int arcLength(Graph *graph, unsigned short nodeFromID, unsigned short nodeToID) {
+
+    int arcLength;
+    
+    for (unsigned short arc = 0; arc < graph->nodeArray[nodeFromID].amountArcsOut; arc++) {
+
+        if (graph->nodeArray[nodeFromID].arcsOut[arc]->nodeTo->id == nodeToID) {
+
+            arcLength = graph->nodeArray[nodeFromID].arcsOut[arc]->length;
+        }
+    }
+
+    return arcLength;
 }
 
 
