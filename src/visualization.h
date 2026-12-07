@@ -10,15 +10,16 @@
 #define SCREEN_WIDTH  1200  // int;   Pixels the tall way
 #define SCREEN_HEIGHT 900  // int;   Pixels the long way
 
-#define TEXT_SIZE   30     // int;   Pixels height i assume? 
+#define ZOOM_LEVEL  1.0f   // float; Zoom scale
+#define NUMBER_SIZE 30     // int;   Node number size 
 #define NODE_RADIUS 30.0f  // float; Node radius
-#define ARC_EXTEND  5.0f   // float; Arc length graph multiplier
-#define LINE_THICK  4.0f   // float; Line thickness (idk if pixels)
+#define ARC_EXTEND  4.0f   // float; Arc length graph multiplier
+#define LINE_THICK  3.0f   // float; Line thickness 
 #define ARROW_SIZE  20.0f  // float; Directional arrow height
-#define GRAPH_SPEED 15     // int;   Speed to make graph settle
-#define NODE_PUSH   1.1f   // float; Each nodes repulsion force
-#define EULER_WAIT  1.0f   // float; Start wait time in seconds before next arc in euler tour 
+#define GRAPH_SPEED 20     // int;   Speed to make graph settle
+#define NODE_PUSH   1.2f   // float; Each nodes repulsion force
 #define BUTTON_SIZE 35.0f  // float; Size of the path control buttons
+#define INFO_SIZE   30.0   // int;   Size of information text size
 
 
 // Do not touch.
@@ -31,6 +32,8 @@ typedef struct nodepos {
     Vector2 velocity;
     
 } NodePos;
+
+
 
 void run_visualization(Graph *graph, unsigned short *path, int pathLength);
 int findArc(Graph *graph, unsigned short nodeFromID, unsigned short nodeToID);

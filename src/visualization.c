@@ -72,7 +72,9 @@ void run_visualization(Graph *graph, unsigned short *path, int pathLength) {
     bool reversed = false;
 
     float timer = 0.0f;
-    float waitTime = EULER_WAIT;
+    int waitIndex = 0;
+    float waitTimes[] = { 1.5f, 1.25f, 1.0f, 0.8f, 0.5f, 0.25f, 0.15f, 0.1f, 0.05f, 0.025, 0.01f, 0.005f, 0.001f };
+    int waitMax = sizeof(waitTimes) / sizeof(float);
     float totalVelocity = 1.0f;
     
     while (!WindowShouldClose()) {
@@ -94,9 +96,9 @@ void run_visualization(Graph *graph, unsigned short *path, int pathLength) {
             }
         }
         
-        if (!totalVelocity && showing && !paused && timer >= waitTime) {
+        if (showing && !paused && timer >= waitTimes[waitIndex]) {
 
-            timer -= waitTime;
+            timer -= waitTimes[waitIndex];
             
             if (!reversed && pathIndex < pathLength - 1) {
                 
@@ -153,16 +155,16 @@ void run_visualization(Graph *graph, unsigned short *path, int pathLength) {
                     break;
 
                 case INCR:
-                    if (CheckCollisionPointTriangle(mouseCoords, iBtnT, iBtnL, iBtnR) && waitTime < 5.0f) {
+                    if (CheckCollisionPointTriangle(mouseCoords, iBtnT, iBtnL, iBtnR) && waitIndex > 0) {
         
-                        waitTime += 0.05f;
+                        waitIndex--;
                     }
                     break;
 
                 case DECR:
-                    if (CheckCollisionPointTriangle(mouseCoords, dBtnR, dBtnT, dBtnL) && waitTime > 0.05f) {
+                    if (CheckCollisionPointTriangle(mouseCoords, dBtnR, dBtnT, dBtnL) && waitIndex < waitMax - 1) {
         
-                        waitTime -= 0.05f;
+                        waitIndex++;
                     }
                     break;
 
@@ -257,16 +259,16 @@ void run_visualization(Graph *graph, unsigned short *path, int pathLength) {
         for (int i = 0; i < graph->amountOfNodes; i++) {
             
             DrawCircle(nodesData[i].coords.x, nodesData[i].coords.y, NODE_RADIUS, BLUE);
-            DrawText(TextFormat("%d", i), nodesData[i].coords.x - NODE_RADIUS * 0.5f + 1, nodesData[i].coords.y - NODE_RADIUS * 0.5f + 1, TEXT_SIZE, BLACK);
+            DrawText(TextFormat("%d", i), nodesData[i].coords.x - NODE_RADIUS * 0.5f + 1, nodesData[i].coords.y - NODE_RADIUS * 0.5f + 1, NUMBER_SIZE, BLACK);
         }
 
         if (nodeFromID != nodeToID) drawEulerTourStep(nodesData, nodeFromID, nodeToID);
 
-        DrawText(TextFormat("Total length:  %d", totalArcLength), 10, 10, TEXT_SIZE, BLACK);
-        DrawText(TextFormat(" Arc length:   %d", totalArcLength != 0 ? graph->arcArray[findArc(graph, path[pathIndex - 1], path[pathIndex])].length : 0), 10, 10 + TEXT_SIZE, TEXT_SIZE, BLACK);
-        DrawText(TextFormat(" Arcs visited: %d / %d", pathIndex, pathLength - 1), 10, 10 + TEXT_SIZE * 2, TEXT_SIZE, BLACK);
-        DrawText(TextFormat(" Arcs cleared: %d / %d", arcsCleared, graph->amountOfArcs), 10, 10 + TEXT_SIZE * 3, TEXT_SIZE, BLACK);
-        if (paused) DrawText("PAUSED", SCREEN_WIDTH / 2 - 50, 10, TEXT_SIZE, BLACK);
+        DrawText(TextFormat("Total length:  %d", totalArcLength), 10, 10, INFO_SIZE, BLACK);
+        DrawText(TextFormat(" Arc length:   %d", totalArcLength != 0 ? graph->arcArray[findArc(graph, path[pathIndex - 1], path[pathIndex])].length : 0), 10, 10 + INFO_SIZE, INFO_SIZE, BLACK);
+        DrawText(TextFormat(" Arcs visited: %d / %d", pathIndex, pathLength - 1), 10, 10 + INFO_SIZE * 2, INFO_SIZE, BLACK);
+        DrawText(TextFormat(" Arcs cleared: %d / %d", arcsCleared, graph->amountOfArcs), 10, 10 + INFO_SIZE * 3, INFO_SIZE, BLACK);
+        if (paused) DrawText("PAUSED", SCREEN_WIDTH / 2 - 50, 10, INFO_SIZE, BLACK);
 
         DrawCircle(pBtnC.x, pBtnC.y, BUTTON_SIZE, paused == true ? RED : GREEN);
         DrawTriangle(nBtnT, nBtnL, nBtnR, BLACK);
@@ -275,7 +277,7 @@ void run_visualization(Graph *graph, unsigned short *path, int pathLength) {
         DrawText("R", rBtnC.x - BUTTON_SIZE, rBtnC.y - BUTTON_SIZE, BUTTON_SIZE * 2, BLACK);
 
         DrawCircle(tBtnC.x, tBtnC.y, BUTTON_SIZE, showing == true ? GREEN : RED);
-        DrawText(TextFormat("%.2f s", waitTime), tBtnC.x + (5.0f + BUTTON_SIZE), tBtnC.y - TEXT_SIZE * 0.5f, TEXT_SIZE, BLACK);
+        DrawText(TextFormat("%.3f s", waitTimes[waitIndex]), tBtnC.x + (5.0f + BUTTON_SIZE), tBtnC.y - INFO_SIZE * 0.5f, INFO_SIZE, BLACK);
         DrawTriangle(iBtnT, iBtnL, iBtnR, BLACK);
         DrawTriangle(dBtnR, dBtnT, dBtnL, BLACK);
         
@@ -398,7 +400,7 @@ void drawEulerTourStep(NodePos *nodesData, unsigned short nodeFromID, unsigned s
     drawCurvedLine(nodesData[nodeFromID].coords, nodesData[nodeToID].coords, GOLD);
     DrawCircle(nodesData[nodeFromID].coords.x, nodesData[nodeFromID].coords.y, NODE_RADIUS, RED );
     DrawCircle(nodesData[ nodeToID ].coords.x, nodesData[ nodeToID ].coords.y, NODE_RADIUS, GREEN);
-    DrawText(TextFormat("%d", nodeFromID), nodesData[nodeFromID].coords.x - NODE_RADIUS * 0.5f + 1, nodesData[nodeFromID].coords.y - NODE_RADIUS * 0.5f + 1, TEXT_SIZE, BLACK);
-    DrawText(TextFormat("%d",  nodeToID ), nodesData[ nodeToID ].coords.x - NODE_RADIUS * 0.5f + 1, nodesData[ nodeToID ].coords.y - NODE_RADIUS * 0.5f + 1, TEXT_SIZE, BLACK);
+    DrawText(TextFormat("%d", nodeFromID), nodesData[nodeFromID].coords.x - NODE_RADIUS * 0.5f + 1, nodesData[nodeFromID].coords.y - NODE_RADIUS * 0.5f + 1, NUMBER_SIZE, BLACK);
+    DrawText(TextFormat("%d",  nodeToID ), nodesData[ nodeToID ].coords.x - NODE_RADIUS * 0.5f + 1, nodesData[ nodeToID ].coords.y - NODE_RADIUS * 0.5f + 1, NUMBER_SIZE, BLACK);
     
 }
