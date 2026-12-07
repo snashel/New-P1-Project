@@ -5,8 +5,8 @@
 #include "yaxiong.h"
 #include "eulerTour.h"
 
-#define NODE_AMOUNT 40
-#define EXTRA_ARC_AMOUNT 70
+#define NODE_AMOUNT 200
+#define EXTRA_ARC_AMOUNT 500
 
 int main(void)
 {

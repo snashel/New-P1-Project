@@ -1,6 +1,5 @@
 
 #include "visualization.h"
-#include <raylib.h>
 
 
 void run_visualization(Graph *graph, unsigned short *path, int pathLength) {
@@ -97,8 +96,8 @@ void run_visualization(Graph *graph, unsigned short *path, int pathLength) {
             
             for (int i = 0; i < graph->amountOfNodes; i++) {
                 
-                totalVelocity += nodesData->velocity.x;
-                totalVelocity += nodesData->velocity.y;
+                totalVelocity += fabs(nodesData->velocity.x);
+                totalVelocity += fabs(nodesData->velocity.y);
             }
         }
         
@@ -232,6 +231,7 @@ void run_visualization(Graph *graph, unsigned short *path, int pathLength) {
             
             nodesData[movedNodeID].coords = mouseCoords;
             totalVelocity = 1.0f;
+            if (!paused) paused = true;
         }
             
         else if (IsMouseButtonDown(MOUSE_BUTTON_LEFT)) {
@@ -288,7 +288,7 @@ void run_visualization(Graph *graph, unsigned short *path, int pathLength) {
 
         if (nodeFromID != nodeToID) drawEulerTourStep(nodesData, nodeFromID, nodeToID, zoomLevel);
 
-        DrawText(TextFormat("Total length:  %d", totalArcLength), 10, 10, INFO_SIZE, BLACK);
+        DrawText(TextFormat(" Total length:  %d", totalArcLength), 10, 10, INFO_SIZE, BLACK);
         DrawText(TextFormat(" Arc length:   %d", totalArcLength != 0 ? graph->arcArray[findArc(graph, path[pathIndex - 1], path[pathIndex])].length : 0), 10, 10 + INFO_SIZE, INFO_SIZE, BLACK);
         DrawText(TextFormat(" Arcs visited: %d / %d", pathIndex, pathLength - 1), 10, 10 + INFO_SIZE * 2, INFO_SIZE, BLACK);
         DrawText(TextFormat(" Arcs cleared: %d / %d", arcsCleared, graph->amountOfArcs), 10, 10 + INFO_SIZE * 3, INFO_SIZE, BLACK);
@@ -335,7 +335,7 @@ int findArc(Graph *graph, unsigned short nodeFromID, unsigned short nodeToID) {
 void step_graph_frame(Graph *graph, NodePos *nodesData, float deltatime, float zoomLevel) {
 
     float gravity = 0.20f;
-    float damping = 0.02f;
+    float damping = 0.03f;
     float restSpeed = 0.2f;
 
     float typicalRest = 0.0f;
@@ -347,7 +347,7 @@ void step_graph_frame(Graph *graph, NodePos *nodesData, float deltatime, float z
 
     typicalRest /= graph->amountOfArcs;
     
-    float nodeRepulsion = NODE_PUSH * typicalRest * typicalRest;
+    float nodeRepulsion = NODE_PUSH * zoomLevel * typicalRest * typicalRest;
 
     
     for (int nodeFrom = 0; nodeFrom < graph->amountOfNodes; nodeFrom++) {
@@ -374,7 +374,7 @@ void step_graph_frame(Graph *graph, NodePos *nodesData, float deltatime, float z
         float distance = Vector2Length(difference) + 0.0001f;
 
         float stretch = distance - graph->arcArray[edge].length * ARC_EXTEND * zoomLevel;
-        float pullForce = NODE_PUSH * stretch;
+        float pullForce = NODE_PUSH * zoomLevel * stretch;
 
         Vector2 changedVelocity = Vector2Scale(difference, (pullForce / distance) * deltatime);
 
