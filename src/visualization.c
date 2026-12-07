@@ -11,6 +11,9 @@ void run_visualization(Graph *graph, unsigned short *path, int pathLength) {
     printf("\n");
     
     NodePos *nodesData = (NodePos *)malloc(graph->amountOfNodes * sizeof(NodePos));
+    int timesVisited[graph->amountOfArcs];
+
+    for (int arc = 0; arc < graph->amountOfArcs; arc++) timesVisited[arc] = 0;
 
     for (int node = 0; node < graph->amountOfNodes; node++) {
 
@@ -89,7 +92,9 @@ void run_visualization(Graph *graph, unsigned short *path, int pathLength) {
 
             pathIndex++;
             timer -= waitTime;
-            totalArcLength += arcLength(graph, path[pathIndex - 1], path[pathIndex]);
+            int arc = findArc(graph, path[pathIndex - 1], path[pathIndex]);
+            totalArcLength += graph->arcArray[arc].length;
+            timesVisited[arc]++;
         }
 
         mouseCoords = GetMousePosition();
@@ -105,7 +110,9 @@ void run_visualization(Graph *graph, unsigned short *path, int pathLength) {
                     if (CheckCollisionPointTriangle(mouseCoords, nBtnL, nBtnR, nBtnT) && pathIndex < pathLength - 1 && showing) {
         
                         pathIndex++;
-                        totalArcLength += arcLength(graph, path[pathIndex - 1], path[pathIndex]);
+                        int arc = findArc(graph, path[pathIndex - 1], path[pathIndex]);
+                        totalArcLength += graph->arcArray[arc].length;
+                        timesVisited[arc]++;
                     }
                     break;
 
@@ -113,7 +120,9 @@ void run_visualization(Graph *graph, unsigned short *path, int pathLength) {
                     if (CheckCollisionPointTriangle(mouseCoords, lBtnR, lBtnT, lBtnL) && pathIndex > 0 && showing) {
         
                         pathIndex--;
-                        totalArcLength -= arcLength(graph, path[pathIndex], path[pathIndex + 1]);
+                        int arc = findArc(graph, path[pathIndex], path[pathIndex + 1]);
+                        totalArcLength -= graph->arcArray[arc].length;
+                        timesVisited[arc]--;
                     }
                     break;
 
@@ -200,7 +209,7 @@ void run_visualization(Graph *graph, unsigned short *path, int pathLength) {
 
             unsigned short nodeFrom = graph->arcArray[i].nodeFrom->id;
             unsigned short nodeTo = graph->arcArray[i].nodeTo->id;
-            drawCurvedLine(nodesData[nodeFrom].coords, nodesData[nodeTo].coords, BLACK);
+            drawCurvedLine(nodesData[nodeFrom].coords, nodesData[nodeTo].coords, (showing && timesVisited[i] > 0) ? GREEN : BLACK);
         }
 
         for (int i = 0; i < graph->amountOfNodes; i++) {
@@ -212,7 +221,7 @@ void run_visualization(Graph *graph, unsigned short *path, int pathLength) {
         if (nodeFromID != nodeToID) drawEulerTourStep(nodesData, nodeFromID, nodeToID);
 
         DrawText(TextFormat("Total length:  %d", totalArcLength), 10, 10, TEXT_SIZE, BLACK);
-        DrawText(TextFormat(" Arc length:   %d", totalArcLength != 0 ? arcLength(graph, path[pathIndex - 1], path[pathIndex]) : 0), 10, 10 + TEXT_SIZE, TEXT_SIZE, BLACK);
+        DrawText(TextFormat(" Arc length:   %d", totalArcLength != 0 ? graph->arcArray[findArc(graph, path[pathIndex - 1], path[pathIndex])].length : 0), 10, 10 + TEXT_SIZE, TEXT_SIZE, BLACK);
         DrawText(TextFormat(" Arcs cleared: %d / %d", pathIndex, pathLength - 1), 10, 10 + TEXT_SIZE * 2, TEXT_SIZE, BLACK);
         if (paused) DrawText("PAUSED", SCREEN_WIDTH / 2 - 50, 10, TEXT_SIZE, BLACK);
 
@@ -231,19 +240,19 @@ void run_visualization(Graph *graph, unsigned short *path, int pathLength) {
     CloseWindow();
 }
 
-int arcLength(Graph *graph, unsigned short nodeFromID, unsigned short nodeToID) {
+int findArc(Graph *graph, unsigned short nodeFromID, unsigned short nodeToID) {
 
-    int arcLength;
+    int arcIndex;
     
     for (unsigned short arc = 0; arc < graph->nodeArray[nodeFromID].amountArcsOut; arc++) {
 
         if (graph->nodeArray[nodeFromID].arcsOut[arc]->nodeTo->id == nodeToID) {
 
-            arcLength = graph->nodeArray[nodeFromID].arcsOut[arc]->length;
+            arcIndex = graph->nodeArray[nodeFromID].arcsOut[arc]->id;
         }
     }
 
-    return arcLength;
+    return arcIndex;
 }
 
 

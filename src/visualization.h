@@ -33,7 +33,7 @@ typedef struct nodepos {
 } NodePos;
 
 void run_visualization(Graph *graph, unsigned short *path, int pathLength);
-int arcLength(Graph *graph, unsigned short nodeFromID, unsigned short nodeToID);
+int findArc(Graph *graph, unsigned short nodeFromID, unsigned short nodeToID);
 void step_graph_frame(Graph *graph, NodePos *nodesData, float deltatime);
 void drawCurvedLine(Vector2 nodeFromXY, Vector2 nodeToXY, Color color);
 void drawEulerTourStep(NodePos *nodesData, unsigned short nodeFromID, unsigned short nodeToID);
