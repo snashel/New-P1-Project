@@ -5,8 +5,8 @@
 #include "yaxiong.h"
 #include "eulerTour.h"
 
-#define NODE_AMOUNT 10
-#define EXTRA_ARC_AMOUNT 14
+#define NODE_AMOUNT 200
+#define EXTRA_ARC_AMOUNT 500
 
 int main(void)
 {
@@ -29,13 +29,17 @@ int main(void)
     yaxiong(yaxGraph);
     printf("\n\nYaxiong completed\n");
 
-    //printGraph(yaxGraph);
+    printGraph(yaxGraph);
 
     //run_visualization(&ejGraph);
 
     //Perform the eulerian tour and print it
-    printEulerTour(ejGraph);
-    printEulerTour(yaxGraph);
+    //printEulerTour(ejGraph);
+    //printEulerTour(yaxGraph);
+
+    unsigned short *path = NULL;
+    int pathLength = eulerTourPath(yaxGraph, &path);
+    run_visualization(&yaxGraph, path, pathLength);
 
     return 0;
 }

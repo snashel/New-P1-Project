@@ -1,6 +1,7 @@
 #include "functions.h"
 
 #include "eulerTour.h"
+#include <stdlib.h>
 
 
 void printGraph(Graph graph) {
@@ -75,7 +76,20 @@ void printEulerTour(Graph digraph) {
     for (int i = 0; i <= totalFlow; i++) {
         printf("%hd-", eulerianTour[i]);
     }
-    printf("\nTotal length: %d\n", totalLength);
+    printf("\nTotal length: %d - Flow %d\n", totalLength, totalFlow);
 
     free(eulerianTour);
+}
+
+
+int eulerTourPath(Graph digraph, unsigned short **path) {
+
+    int pathLength = eulerian_tour_length(digraph);
+
+    *path = malloc(sizeof(unsigned short) * (pathLength + 1));
+    if (*path == NULL) { printf("cant make path array\n"); exit(EXIT_FAILURE); }
+
+    euler_tour(digraph, path);
+
+    return pathLength + 1;
 }
