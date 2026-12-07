@@ -32,6 +32,7 @@ void run_visualization(Graph *graph, unsigned short *path, int pathLength) {
     unsigned short nodeFromID = 0;
     unsigned short nodeToID   = 0;
     int totalArcLength = 0;
+    int arcsCleared = 0;
 
     Vector2 mouseCoords = { 0.0f, 0.0f };
     buttonState pressedButton = NOTHING;
@@ -58,12 +59,17 @@ void run_visualization(Graph *graph, unsigned short *path, int pathLength) {
             dBtnR = {.x = tBtnC.x - BUTTON_SIZE, .y = tBtnC.y + (5.0f + BUTTON_SIZE)},
             dBtnL = {.x = tBtnC.x + BUTTON_SIZE, .y = tBtnC.y + (5.0f + BUTTON_SIZE)};
 
+    Vector2 rBtnC = {.x = pBtnC.x + (5.0f * 2 + BUTTON_SIZE * 4.0f), .y = pBtnC.y};
+
+    Vector2 bBtnC = {.x = pBtnC.x - (5.0f * 2 + BUTTON_SIZE * 4.0f), .y = pBtnC.y};
+
 
     printf(" Next: T(%f,%f) - L(%f,%f) - R(%f,%f)\n", nBtnT.x, nBtnT.y, nBtnL.x, nBtnL.y, nBtnR.x, nBtnR.y);
     printf(" Last: T(%f,%f) - L(%f,%f) - R(%f,%f)\n", lBtnT.x, lBtnT.y, lBtnL.x, lBtnL.y, lBtnR.x, lBtnR.y);
             
     bool paused = true;
     bool showing = true;
+    bool reversed = false;
 
     float timer = 0.0f;
     float waitTime = EULER_WAIT;
@@ -88,13 +94,27 @@ void run_visualization(Graph *graph, unsigned short *path, int pathLength) {
             }
         }
         
-        if (!totalVelocity && timer >= waitTime && pathIndex < pathLength - 1 && !paused && showing) {
+        if (!totalVelocity && showing && !paused && timer >= waitTime) {
 
-            pathIndex++;
             timer -= waitTime;
-            int arc = findArc(graph, path[pathIndex - 1], path[pathIndex]);
-            totalArcLength += graph->arcArray[arc].length;
-            timesVisited[arc]++;
+            
+            if (!reversed && pathIndex < pathLength - 1) {
+                
+                pathIndex++;
+                int arc = findArc(graph, path[pathIndex - 1], path[pathIndex]);
+                totalArcLength += graph->arcArray[arc].length;
+                if (!timesVisited[arc]) arcsCleared++; 
+                timesVisited[arc]++;
+            }
+            else if (reversed && pathIndex > 0) {
+
+                pathIndex--;
+                int arc = findArc(graph, path[pathIndex], path[pathIndex + 1]);
+                totalArcLength -= graph->arcArray[arc].length;
+                timesVisited[arc]--;
+                if (!timesVisited[arc]) arcsCleared--;
+            }
+            
         }
 
         mouseCoords = GetMousePosition();
@@ -103,15 +123,13 @@ void run_visualization(Graph *graph, unsigned short *path, int pathLength) {
 
             switch (pressedButton) {
 
-                case NODE:
-                    break;
-
                 case NEXT:
                     if (CheckCollisionPointTriangle(mouseCoords, nBtnL, nBtnR, nBtnT) && pathIndex < pathLength - 1 && showing) {
         
                         pathIndex++;
                         int arc = findArc(graph, path[pathIndex - 1], path[pathIndex]);
                         totalArcLength += graph->arcArray[arc].length;
+                        if (!timesVisited[arc]) arcsCleared++; 
                         timesVisited[arc]++;
                     }
                     break;
@@ -123,6 +141,7 @@ void run_visualization(Graph *graph, unsigned short *path, int pathLength) {
                         int arc = findArc(graph, path[pathIndex], path[pathIndex + 1]);
                         totalArcLength -= graph->arcArray[arc].length;
                         timesVisited[arc]--;
+                        if (!timesVisited[arc]) arcsCleared--;
                     }
                     break;
 
@@ -155,6 +174,27 @@ void run_visualization(Graph *graph, unsigned short *path, int pathLength) {
                     }
                     break;
 
+                case RESET:
+                    if (CheckCollisionPointCircle(mouseCoords, rBtnC, BUTTON_SIZE)) {
+        
+                        pathIndex = 0;
+                        totalArcLength = 0;
+                        arcsCleared = 0;
+                        for (int arcs = 0; arcs < graph->amountOfArcs; arcs++) timesVisited[arcs] = 0;
+                    }
+                    break;
+
+                case REVERSE:
+                    if (CheckCollisionPointCircle(mouseCoords, bBtnC, BUTTON_SIZE)) {
+        
+                        reversed = !reversed;
+                    }
+                    break;
+                
+                case NODE:
+                    break;
+
+                    
                 case NOTHING:
                     break;
             }
@@ -175,6 +215,8 @@ void run_visualization(Graph *graph, unsigned short *path, int pathLength) {
             pressedButton = NOTHING;
             if      (CheckCollisionPointCircle(mouseCoords, pBtnC, BUTTON_SIZE))    pressedButton = PAUSE;
             else if (CheckCollisionPointCircle(mouseCoords, tBtnC, BUTTON_SIZE))    pressedButton = PATH;
+            else if (CheckCollisionPointCircle(mouseCoords, rBtnC, BUTTON_SIZE))    pressedButton = RESET;
+            else if (CheckCollisionPointCircle(mouseCoords, bBtnC, BUTTON_SIZE))    pressedButton = REVERSE;
             else if (CheckCollisionPointTriangle(mouseCoords, nBtnT, nBtnL, nBtnR)) pressedButton = NEXT;
             else if (CheckCollisionPointTriangle(mouseCoords, lBtnT, lBtnR, lBtnL)) pressedButton = PREVIOUS;
             else if (CheckCollisionPointTriangle(mouseCoords, iBtnT, iBtnL, iBtnR)) pressedButton = INCR;
@@ -222,12 +264,15 @@ void run_visualization(Graph *graph, unsigned short *path, int pathLength) {
 
         DrawText(TextFormat("Total length:  %d", totalArcLength), 10, 10, TEXT_SIZE, BLACK);
         DrawText(TextFormat(" Arc length:   %d", totalArcLength != 0 ? graph->arcArray[findArc(graph, path[pathIndex - 1], path[pathIndex])].length : 0), 10, 10 + TEXT_SIZE, TEXT_SIZE, BLACK);
-        DrawText(TextFormat(" Arcs cleared: %d / %d", pathIndex, pathLength - 1), 10, 10 + TEXT_SIZE * 2, TEXT_SIZE, BLACK);
+        DrawText(TextFormat(" Arcs visited: %d / %d", pathIndex, pathLength - 1), 10, 10 + TEXT_SIZE * 2, TEXT_SIZE, BLACK);
+        DrawText(TextFormat(" Arcs cleared: %d / %d", arcsCleared, graph->amountOfArcs), 10, 10 + TEXT_SIZE * 3, TEXT_SIZE, BLACK);
         if (paused) DrawText("PAUSED", SCREEN_WIDTH / 2 - 50, 10, TEXT_SIZE, BLACK);
 
         DrawCircle(pBtnC.x, pBtnC.y, BUTTON_SIZE, paused == true ? RED : GREEN);
         DrawTriangle(nBtnT, nBtnL, nBtnR, BLACK);
         DrawTriangle(lBtnT, lBtnR, lBtnL, BLACK);
+        DrawCircle(bBtnC.x, bBtnC.y, BUTTON_SIZE, reversed == true ? RED : GREEN);
+        DrawText("R", rBtnC.x - BUTTON_SIZE, rBtnC.y - BUTTON_SIZE, BUTTON_SIZE * 2, BLACK);
 
         DrawCircle(tBtnC.x, tBtnC.y, BUTTON_SIZE, showing == true ? GREEN : RED);
         DrawText(TextFormat("%.2f s", waitTime), tBtnC.x + (5.0f + BUTTON_SIZE), tBtnC.y - TEXT_SIZE * 0.5f, TEXT_SIZE, BLACK);

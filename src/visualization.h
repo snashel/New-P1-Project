@@ -23,7 +23,7 @@
 
 // Do not touch.
 
-typedef enum { NEXT, PREVIOUS, PAUSE, NODE, INCR, DECR, PATH, NOTHING } buttonState;
+typedef enum { NEXT, PREVIOUS, PAUSE, NODE, INCR, DECR, PATH, RESET, REVERSE, NOTHING } buttonState;
 
 typedef struct nodepos {
 
