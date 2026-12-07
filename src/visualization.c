@@ -2,6 +2,12 @@
 #include "visualization.h"
 
 
+int findArc(Graph *graph, unsigned short nodeFromID, unsigned short nodeToID);
+void step_graph_frame(Graph *graph, NodePos *nodesData, float deltatime, float zoomLevel);
+void drawCurvedLine(Vector2 nodeFromXY, Vector2 nodeToXY, Color color, float zoomLevel);
+void drawEulerTourStep(NodePos *nodesData, unsigned short nodeFromID, unsigned short nodeToID, float zoomLevel);
+
+
 void run_visualization(Graph *graph, unsigned short *path, int pathLength) {
 
     srand(1);
