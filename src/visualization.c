@@ -63,6 +63,10 @@ void run_visualization(Graph *graph, unsigned short *path, int pathLength) {
 
     Vector2 bBtnC = {.x = pBtnC.x - (5.0f * 2 + BUTTON_SIZE * 4.0f), .y = pBtnC.y};
 
+    Vector2 ziBtnC = {.x = tBtnC.x, .y = tBtnC.y + (5.0f * 2.0f + BUTTON_SIZE * 5.0f)};
+
+    Vector2 zoBtnC = {.x = tBtnC.x, .y = tBtnC.y + (5.0f * 3.0f + BUTTON_SIZE * 7.0f)};
+
 
     printf(" Next: T(%f,%f) - L(%f,%f) - R(%f,%f)\n", nBtnT.x, nBtnT.y, nBtnL.x, nBtnL.y, nBtnR.x, nBtnR.y);
     printf(" Last: T(%f,%f) - L(%f,%f) - R(%f,%f)\n", lBtnT.x, lBtnT.y, lBtnL.x, lBtnL.y, lBtnR.x, lBtnR.y);
@@ -76,13 +80,15 @@ void run_visualization(Graph *graph, unsigned short *path, int pathLength) {
     float waitTimes[] = { 1.5f, 1.25f, 1.0f, 0.8f, 0.5f, 0.25f, 0.15f, 0.1f, 0.05f, 0.025, 0.01f, 0.005f, 0.001f };
     int waitMax = sizeof(waitTimes) / sizeof(float);
     float totalVelocity = 1.0f;
+
+    float zoomLevel = 1.0f;
     
     while (!WindowShouldClose()) {
 
         float deltatime = GetFrameTime() > 0.05f ? 0.05f : GetFrameTime();
         timer += deltatime;
 
-        if (totalVelocity) step_graph_frame(graph, nodesData, deltatime * GRAPH_SPEED);
+        if (totalVelocity) step_graph_frame(graph, nodesData, deltatime * GRAPH_SPEED, zoomLevel);
         
         if (totalVelocity && timer >= 1.0f) {
 
@@ -192,6 +198,22 @@ void run_visualization(Graph *graph, unsigned short *path, int pathLength) {
                         reversed = !reversed;
                     }
                     break;
+
+                case ZOOM_IN:
+                    if (CheckCollisionPointCircle(mouseCoords, ziBtnC, BUTTON_SIZE) && zoomLevel < 10.0f) {
+        
+                        zoomLevel += 0.05f;
+                        totalVelocity = 1.0f;
+                    }
+                    break;
+
+                case ZOOM_OUT:
+                    if (CheckCollisionPointCircle(mouseCoords, zoBtnC, BUTTON_SIZE) && zoomLevel > 0.1f) {
+        
+                        zoomLevel -= 0.05f;
+                        totalVelocity = 1.0f;
+                    }
+                    break;
                 
                 case NODE:
                     break;
@@ -219,6 +241,8 @@ void run_visualization(Graph *graph, unsigned short *path, int pathLength) {
             else if (CheckCollisionPointCircle(mouseCoords, tBtnC, BUTTON_SIZE))    pressedButton = PATH;
             else if (CheckCollisionPointCircle(mouseCoords, rBtnC, BUTTON_SIZE))    pressedButton = RESET;
             else if (CheckCollisionPointCircle(mouseCoords, bBtnC, BUTTON_SIZE))    pressedButton = REVERSE;
+            else if (CheckCollisionPointCircle(mouseCoords, ziBtnC, BUTTON_SIZE))   pressedButton = ZOOM_IN;
+            else if (CheckCollisionPointCircle(mouseCoords, zoBtnC, BUTTON_SIZE))   pressedButton = ZOOM_OUT;
             else if (CheckCollisionPointTriangle(mouseCoords, nBtnT, nBtnL, nBtnR)) pressedButton = NEXT;
             else if (CheckCollisionPointTriangle(mouseCoords, lBtnT, lBtnR, lBtnL)) pressedButton = PREVIOUS;
             else if (CheckCollisionPointTriangle(mouseCoords, iBtnT, iBtnL, iBtnR)) pressedButton = INCR;
@@ -226,7 +250,7 @@ void run_visualization(Graph *graph, unsigned short *path, int pathLength) {
             else {
                 for (int node = 0; node < graph->amountOfNodes; node++) {
         
-                    if (CheckCollisionPointCircle(mouseCoords, nodesData[node].coords, NODE_RADIUS)) {
+                    if (CheckCollisionPointCircle(mouseCoords, nodesData[node].coords, NODE_RADIUS * zoomLevel)) {
         
                         pressedButton = NODE;
                         movedNodeID = node;
@@ -253,33 +277,38 @@ void run_visualization(Graph *graph, unsigned short *path, int pathLength) {
 
             unsigned short nodeFrom = graph->arcArray[i].nodeFrom->id;
             unsigned short nodeTo = graph->arcArray[i].nodeTo->id;
-            drawCurvedLine(nodesData[nodeFrom].coords, nodesData[nodeTo].coords, (showing && timesVisited[i] > 0) ? GREEN : BLACK);
+            drawCurvedLine(nodesData[nodeFrom].coords, nodesData[nodeTo].coords, (showing && timesVisited[i] > 0) ? GREEN : BLACK, zoomLevel);
         }
 
         for (int i = 0; i < graph->amountOfNodes; i++) {
             
-            DrawCircle(nodesData[i].coords.x, nodesData[i].coords.y, NODE_RADIUS, BLUE);
-            DrawText(TextFormat("%d", i), nodesData[i].coords.x - NODE_RADIUS * 0.5f + 1, nodesData[i].coords.y - NODE_RADIUS * 0.5f + 1, NUMBER_SIZE, BLACK);
+            DrawCircle(nodesData[i].coords.x, nodesData[i].coords.y, NODE_RADIUS * zoomLevel, BLUE);
+            DrawText(TextFormat("%d", i), nodesData[i].coords.x - NODE_RADIUS * zoomLevel * 0.5f + 1, nodesData[i].coords.y - NODE_RADIUS * zoomLevel * 0.5f + 1, NUMBER_SIZE * zoomLevel, BLACK);
         }
 
-        if (nodeFromID != nodeToID) drawEulerTourStep(nodesData, nodeFromID, nodeToID);
+        if (nodeFromID != nodeToID) drawEulerTourStep(nodesData, nodeFromID, nodeToID, zoomLevel);
 
         DrawText(TextFormat("Total length:  %d", totalArcLength), 10, 10, INFO_SIZE, BLACK);
         DrawText(TextFormat(" Arc length:   %d", totalArcLength != 0 ? graph->arcArray[findArc(graph, path[pathIndex - 1], path[pathIndex])].length : 0), 10, 10 + INFO_SIZE, INFO_SIZE, BLACK);
         DrawText(TextFormat(" Arcs visited: %d / %d", pathIndex, pathLength - 1), 10, 10 + INFO_SIZE * 2, INFO_SIZE, BLACK);
         DrawText(TextFormat(" Arcs cleared: %d / %d", arcsCleared, graph->amountOfArcs), 10, 10 + INFO_SIZE * 3, INFO_SIZE, BLACK);
+        DrawText(TextFormat(" Zoom level:  %.2f", zoomLevel), 10, 10 + INFO_SIZE * 4.0f, INFO_SIZE, BLACK);
         if (paused) DrawText("PAUSED", SCREEN_WIDTH / 2 - 50, 10, INFO_SIZE, BLACK);
 
         DrawCircle(pBtnC.x, pBtnC.y, BUTTON_SIZE, paused == true ? RED : GREEN);
         DrawTriangle(nBtnT, nBtnL, nBtnR, BLACK);
         DrawTriangle(lBtnT, lBtnR, lBtnL, BLACK);
         DrawCircle(bBtnC.x, bBtnC.y, BUTTON_SIZE, reversed == true ? RED : GREEN);
-        DrawText("R", rBtnC.x - BUTTON_SIZE, rBtnC.y - BUTTON_SIZE, BUTTON_SIZE * 2, BLACK);
+        DrawText("R", rBtnC.x - BUTTON_SIZE, rBtnC.y - BUTTON_SIZE, BUTTON_SIZE * 2.0f, BLACK);
 
         DrawCircle(tBtnC.x, tBtnC.y, BUTTON_SIZE, showing == true ? GREEN : RED);
         DrawText(TextFormat("%.3f s", waitTimes[waitIndex]), tBtnC.x + (5.0f + BUTTON_SIZE), tBtnC.y - INFO_SIZE * 0.5f, INFO_SIZE, BLACK);
         DrawTriangle(iBtnT, iBtnL, iBtnR, BLACK);
         DrawTriangle(dBtnR, dBtnT, dBtnL, BLACK);
+
+        DrawRectangle(zoBtnC.x - BUTTON_SIZE, zoBtnC.y - BUTTON_SIZE / 8.0f, BUTTON_SIZE * 2.0f, BUTTON_SIZE / 4.0f, BLACK);
+        DrawRectangle(ziBtnC.x - BUTTON_SIZE, ziBtnC.y - BUTTON_SIZE / 8.0f, BUTTON_SIZE * 2.0f, BUTTON_SIZE / 4.0f, BLACK);
+        DrawRectangle(ziBtnC.x - BUTTON_SIZE / 8.0f, ziBtnC.y - BUTTON_SIZE, BUTTON_SIZE / 4.0f, BUTTON_SIZE * 2.0f, BLACK);
         
         EndDrawing();
     }
@@ -303,7 +332,7 @@ int findArc(Graph *graph, unsigned short nodeFromID, unsigned short nodeToID) {
 }
 
 
-void step_graph_frame(Graph *graph, NodePos *nodesData, float deltatime) {
+void step_graph_frame(Graph *graph, NodePos *nodesData, float deltatime, float zoomLevel) {
 
     float gravity = 0.20f;
     float damping = 0.02f;
@@ -313,7 +342,7 @@ void step_graph_frame(Graph *graph, NodePos *nodesData, float deltatime) {
     
     for (int edge = 0; edge < graph->amountOfArcs; edge++) {
 
-        typicalRest += graph->arcArray[edge].length * ARC_EXTEND;
+        typicalRest += graph->arcArray[edge].length * ARC_EXTEND * zoomLevel;
     }
 
     typicalRest /= graph->amountOfArcs;
@@ -344,7 +373,7 @@ void step_graph_frame(Graph *graph, NodePos *nodesData, float deltatime) {
         Vector2 difference = Vector2Subtract(nodesData[nodeTo].coords, nodesData[nodeFrom].coords);
         float distance = Vector2Length(difference) + 0.0001f;
 
-        float stretch = distance - graph->arcArray[edge].length * ARC_EXTEND;
+        float stretch = distance - graph->arcArray[edge].length * ARC_EXTEND * zoomLevel;
         float pullForce = NODE_PUSH * stretch;
 
         Vector2 changedVelocity = Vector2Scale(difference, (pullForce / distance) * deltatime);
@@ -373,7 +402,7 @@ void step_graph_frame(Graph *graph, NodePos *nodesData, float deltatime) {
     }
 }
 
-void drawCurvedLine(Vector2 nodeFromXY, Vector2 nodeToXY, Color color) {
+void drawCurvedLine(Vector2 nodeFromXY, Vector2 nodeToXY, Color color, float zoomLevel) {
 
     Vector2 difference = Vector2Subtract(nodeToXY, nodeFromXY);
     float distance = Vector2Length(difference) + 0.0001f;
@@ -385,22 +414,22 @@ void drawCurvedLine(Vector2 nodeFromXY, Vector2 nodeToXY, Color color) {
     float curveStrength = distance * 0.25f;
     Vector2 dragPoint = Vector2Add(middle, Vector2Scale(perpendicular, curveStrength));
 
-    DrawSplineSegmentBezierQuadratic(nodeFromXY, dragPoint, nodeToXY, LINE_THICK, color);
+    DrawSplineSegmentBezierQuadratic(nodeFromXY, dragPoint, nodeToXY, LINE_THICK * zoomLevel, color);
 
     Vector2 lineMiddle = Vector2Lerp(middle, dragPoint, 0.5f);
-    Vector2 arrowBottom = Vector2Subtract(lineMiddle, Vector2Scale(direction, ARROW_SIZE));
-    Vector2 arrowLeft = Vector2Add(arrowBottom, Vector2Scale(perpendicular, ARROW_SIZE * 0.5f));
-    Vector2 arrowRight = Vector2Subtract(arrowBottom, Vector2Scale(perpendicular, ARROW_SIZE * 0.5f));
+    Vector2 arrowBottom = Vector2Subtract(lineMiddle, Vector2Scale(direction, ARROW_SIZE * zoomLevel));
+    Vector2 arrowLeft = Vector2Add(arrowBottom, Vector2Scale(perpendicular, ARROW_SIZE * 0.5f * zoomLevel));
+    Vector2 arrowRight = Vector2Subtract(arrowBottom, Vector2Scale(perpendicular, ARROW_SIZE * 0.5f * zoomLevel));
 
     DrawTriangle(lineMiddle, arrowLeft, arrowRight, color);
 }
 
-void drawEulerTourStep(NodePos *nodesData, unsigned short nodeFromID, unsigned short nodeToID) {
+void drawEulerTourStep(NodePos *nodesData, unsigned short nodeFromID, unsigned short nodeToID, float zoomLevel) {
 
-    drawCurvedLine(nodesData[nodeFromID].coords, nodesData[nodeToID].coords, GOLD);
-    DrawCircle(nodesData[nodeFromID].coords.x, nodesData[nodeFromID].coords.y, NODE_RADIUS, RED );
-    DrawCircle(nodesData[ nodeToID ].coords.x, nodesData[ nodeToID ].coords.y, NODE_RADIUS, GREEN);
-    DrawText(TextFormat("%d", nodeFromID), nodesData[nodeFromID].coords.x - NODE_RADIUS * 0.5f + 1, nodesData[nodeFromID].coords.y - NODE_RADIUS * 0.5f + 1, NUMBER_SIZE, BLACK);
-    DrawText(TextFormat("%d",  nodeToID ), nodesData[ nodeToID ].coords.x - NODE_RADIUS * 0.5f + 1, nodesData[ nodeToID ].coords.y - NODE_RADIUS * 0.5f + 1, NUMBER_SIZE, BLACK);
+    drawCurvedLine(nodesData[nodeFromID].coords, nodesData[nodeToID].coords, GOLD, zoomLevel);
+    DrawCircle(nodesData[nodeFromID].coords.x, nodesData[nodeFromID].coords.y, NODE_RADIUS * zoomLevel, RED );
+    DrawCircle(nodesData[ nodeToID ].coords.x, nodesData[ nodeToID ].coords.y, NODE_RADIUS * zoomLevel, GREEN);
+    DrawText(TextFormat("%d", nodeFromID), nodesData[nodeFromID].coords.x - NODE_RADIUS * zoomLevel * 0.5f + 1, nodesData[nodeFromID].coords.y - NODE_RADIUS * zoomLevel * 0.5f + 1, NUMBER_SIZE * zoomLevel, BLACK);
+    DrawText(TextFormat("%d",  nodeToID ), nodesData[ nodeToID ].coords.x - NODE_RADIUS * zoomLevel * 0.5f + 1, nodesData[ nodeToID ].coords.y - NODE_RADIUS * zoomLevel * 0.5f + 1, NUMBER_SIZE * zoomLevel, BLACK);
     
 }
