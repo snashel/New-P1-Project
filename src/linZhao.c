@@ -54,17 +54,17 @@ void lin_zhao(Graph graph){
             {
             case 0:
                 iterArc->lzWeight = 0;
-                iterArc->residualWeight = false;
+                iterArc->allowResidual = false;
                 // Save an unfeasible arc for later
                 unfeasibleArcPtr = iterArc;
                 break;
             case 1:
                 iterArc->lzWeight = iterArc->lzR;
-                iterArc->residualWeight = false;
+                iterArc->allowResidual = false;
                 break;
             default:
                 iterArc->lzWeight = 0;
-                iterArc->residualWeight = true;
+                iterArc->allowResidual = true;
                 break;
             }
         }

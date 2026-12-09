@@ -128,7 +128,7 @@ void yaxDijkstra(Graph *graph, int nodeFrom, int *foundPath) {
             Arc *currentArc = graph->nodeArray[currentNode].arcsIn[arcIn];
 
             // however, checks if the current arc is a residual arc, skips arc if it isnt
-            if (!currentArc->residualWeight) continue;
+            if (!currentArc->allowResidual) continue;
             
             int nextNode = currentArc->nodeFrom->id;
             int arcWeight = currentArc->lzWeight;

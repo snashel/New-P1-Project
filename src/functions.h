@@ -43,7 +43,7 @@ struct arc {
     unsigned short inTreeLabel;
     int lzR;
     bool isUsedInTree;
-    bool residualWeight;
+    bool allowResidual;
 };
 
 void printGraph(Graph graph);
