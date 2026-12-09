@@ -51,7 +51,7 @@ void printPath(Node* path);
 void printNode(Node node);
 void printArc(Arc arc);
 void printEulerTour(Graph digraph);
-int eulerTourPath(Graph digraph, unsigned short **path);
+int eulerian_tour_length(Graph digraph);
 
 #endif //P1_FUNCTIONS_H
 

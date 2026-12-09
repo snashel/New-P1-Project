@@ -53,23 +53,25 @@ typedef struct visualState {
 
     Graph *graph;                      // Pointer to visualized graph
     unsigned short *et;                // Pointer to Euler tour (et)
+    unsigned char *etTimesVisited;     // Times an arc has been visited by Euler tour
     float *n_x, *n_y;                  // Pointer to coordinates of nodes
     float *n_vx, *n_vy;                // Pointer to velocities of nodes
     Vector2 mousePoint;                // Coordinates of the mouse point
-    unsigned int etCleared;            // Number of arcs cleared at least once by Euler tour
+    unsigned int etCleared = 0;        // Number of arcs cleared at least once by Euler tour
     float zoomLevel = 1.0f;            // Zoom level of the visualization
-    unsigned short n_Dragged;          // Index to currently grabbed node
-    unsigned short etSize;             // Size of the Euler tour array
-    unsigned short etIndex;            // Index to currently shown path in Euler tour array
-    unsigned short etFrom, etTo;       // Index to currently shown nodes in Euler tour
+    unsigned short n_Dragged = 0;      // Index to currently grabbed node
+    unsigned short etSize = 1;         // Size of Euler tour array
+    unsigned short etIndex = 0;        // Index of current path
+    unsigned short etFrom = 0;         // Index to currently shown from node
+    unsigned short etTo = 0;           // Index to currently shown to node
     bool etPause = true;               // Euler tour paused or not
     bool etShow = true;                // Euler tour showing or not
     bool etReverse = false;            // Euler tour reversed or not
     unsigned char wlIndex = WT_START;  // Index of current speed of Euler tour
     unsigned char wlSize = WT_SIZE;    // Size of wait level array
-    unsigned char etTimesVisited;      // Times an arc has been visited by Euler tour
     buttonState buttonState = NOTHING; // Currently clicked button
     
 } VisualState;
 
-void run_visualization(Graph *graph, unsigned short *path, int pathLength);
+void run_visualization(VisualState *state);
+VisualState init_state(Graph *graph);

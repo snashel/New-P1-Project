@@ -1,48 +1,56 @@
 
 #include "visualization.h"
+#include "functions.h"
+#include "eulerTour.h"
 
 
-int findArc(Graph *graph, unsigned short nodeFromID, unsigned short nodeToID);
-void step_graph_frame(Graph *graph, NodePos *nodesData, float deltatime, float zoomLevel);
+int findArc(VisualState state);
+void step_graph_frame(VisualState state, float deltaTime);
 void drawCurvedLine(Vector2 nodeFromXY, Vector2 nodeToXY, Color color, float zoomLevel);
 void drawEulerTourStep(NodePos *nodesData, unsigned short nodeFromID, unsigned short nodeToID, float zoomLevel);
+void eulerTourPath(VisualState *state);
 
+// Initializing all the state
+VisualState init_state(Graph *graph) {
 
-void run_visualization(Graph *graph, unsigned short *path, int pathLength) {
-
-    srand(1);
-
-    for (int i = 0; i < pathLength; i++) printf(" - %d", path[i]);
-    printf("\n");
+    // Initializing state struct
+    VisualState state;
     
-    NodePos *nodesData = (NodePos *)malloc(graph->amountOfNodes * sizeof(NodePos));
-    int timesVisited[graph->amountOfArcs];
+    state.graph = graph;
 
-    for (int arc = 0; arc < graph->amountOfArcs; arc++) timesVisited[arc] = 0;
+    for (unsigned int arc = 0; arc < graph->amountOfArcs; arc++) state.etSize += graph->arcArray[arc].flow;
 
+    state.et = (unsigned short *)malloc(state.etSize * sizeof(unsigned short));
+    state.etTimesVisited = (unsigned char *)calloc(graph->amountOfArcs, sizeof(unsigned char));
+
+    state.n_x  = (float *)malloc(graph->amountOfNodes * sizeof(float));
+    state.n_y  = (float *)malloc(graph->amountOfNodes * sizeof(float));
+    state.n_vx = (float *)malloc(graph->amountOfNodes * sizeof(float));
+    state.n_vy = (float *)malloc(graph->amountOfNodes * sizeof(float));
+
+    if (!(state.et && state.etTimesVisited && state.n_x && state.n_y && state.n_vx && state.n_vy)) {
+
+        printf("Failed to initialize the visual state.\n");
+        exit(EXIT_FAILURE);
+    }
+
+    euler_tour(*state.graph, &state.et);
+    
     for (int node = 0; node < graph->amountOfNodes; node++) {
 
-        float randX = ((float)rand() / (float)RAND_MAX) * 2.0f - 50.0f;
-        float randY = ((float)rand() / (float)RAND_MAX) * 2.0f - 50.0f;
+        float randomCoord = ((float)rand() / (float)RAND_MAX) * 2.0f - 1.0f;
         
-        nodesData[node].coords.x = SCREEN_WIDTH  * 0.5f + randX;
-        nodesData[node].coords.y = SCREEN_HEIGHT * 0.5f + randY;
-        nodesData[node].velocity = Vector2One();
+        state.n_x[node] = SCREEN_WIDTH  * 0.5f + randomCoord;
+        state.n_y[node] = SCREEN_HEIGHT * 0.5f + randomCoord;
+        state.n_vx[node] = state.n_vy[node] = 1.0f;
     }
-    
-    InitWindow(SCREEN_WIDTH, SCREEN_HEIGHT, "P1 - Graph");
-    SetTargetFPS(60);
+}
 
-    int pathIndex = 0;
-    unsigned short nodeFromID = 0;
-    unsigned short nodeToID   = 0;
-    int totalArcLength = 0;
-    int arcsCleared = 0;
 
-    Vector2 mouseCoords = { 0.0f, 0.0f };
-    buttonState pressedButton = NOTHING;
+void run_visualization(VisualState *state) {
+
+    srand(1);
     
-    unsigned short movedNodeID;
     
     Vector2 pBtnC = {.x = SCREEN_WIDTH * 0.5f, .y = SCREEN_HEIGHT - BUTTON_SIZE - 3.0f};
     
@@ -73,27 +81,19 @@ void run_visualization(Graph *graph, unsigned short *path, int pathLength) {
     Vector2 zoBtnC = {.x = tBtnC.x, .y = tBtnC.y + (5.0f * 3.0f + BUTTON_SIZE * 7.0f)};
 
 
-    printf(" Next: T(%f,%f) - L(%f,%f) - R(%f,%f)\n", nBtnT.x, nBtnT.y, nBtnL.x, nBtnL.y, nBtnR.x, nBtnR.y);
-    printf(" Last: T(%f,%f) - L(%f,%f) - R(%f,%f)\n", lBtnT.x, lBtnT.y, lBtnL.x, lBtnL.y, lBtnR.x, lBtnR.y);
-            
-    bool paused = true;
-    bool showing = true;
-    bool reversed = false;
-
     float timer = 0.0f;
-    int waitIndex = 0;
-    float waitTimes[] = { 1.5f, 1.25f, 1.0f, 0.8f, 0.5f, 0.25f, 0.15f, 0.1f, 0.05f, 0.025, 0.01f, 0.005f, 0.001f };
-    int waitMax = sizeof(waitTimes) / sizeof(float);
     float totalVelocity = 1.0f;
+    float deltaTime = 0.0f;
 
-    float zoomLevel = 1.0f;
+    InitWindow(SCREEN_WIDTH, SCREEN_HEIGHT, "P1 - Graph");
+    SetTargetFPS(60);
     
     while (!WindowShouldClose()) {
 
-        float deltatime = GetFrameTime() > 0.05f ? 0.05f : GetFrameTime();
-        timer += deltatime;
+        deltaTime = GetFrameTime() > 0.05f ? 0.05f : GetFrameTime();
+        timer += deltaTime;
 
-        if (totalVelocity) step_graph_frame(graph, nodesData, deltatime * GRAPH_SPEED, zoomLevel);
+        if (totalVelocity) step_graph_frame(*state, deltaTime);
         
         if (totalVelocity && timer >= 1.0f) {
 
@@ -322,48 +322,55 @@ void run_visualization(Graph *graph, unsigned short *path, int pathLength) {
     CloseWindow();
 }
 
-int findArc(Graph *graph, unsigned short nodeFromID, unsigned short nodeToID) {
+int findArc(VisualState state) {
 
     int arcIndex;
     
-    for (unsigned short arc = 0; arc < graph->nodeArray[nodeFromID].amountArcsOut; arc++) {
+    for (unsigned short arc = 0; arc < state.graph->nodeArray[nodeFromID].amountArcsOut; arc++) {
 
-        if (graph->nodeArray[nodeFromID].arcsOut[arc]->nodeTo->id == nodeToID) {
+        if (state.graph->nodeArray[nodeFromID].arcsOut[arc]->nodeTo->id == nodeToID) {
 
-            arcIndex = graph->nodeArray[nodeFromID].arcsOut[arc]->id;
+            arcIndex = state.graph->nodeArray[nodeFromID].arcsOut[arc]->id;
         }
     }
-
     return arcIndex;
 }
 
 
-void step_graph_frame(Graph *graph, NodePos *nodesData, float deltatime, float zoomLevel) {
+void step_graph_frame(VisualState state, float deltaTime) {
 
     float gravity = 0.20f;
     float damping = 0.03f;
     float restSpeed = 0.2f;
 
     float typicalRest = 0.0f;
+    Arc *arcArray = state.graph->arcArray;
     
     for (int edge = 0; edge < graph->amountOfArcs; edge++) {
 
-        typicalRest += graph->arcArray[edge].length * ARC_EXTEND * zoomLevel;
+        typicalRest += arcArray[edge].length * ARC_EXTEND * zoomLevel;
     }
 
     typicalRest /= graph->amountOfArcs;
     
     float nodeRepulsion = NODE_PUSH * zoomLevel * typicalRest * typicalRest;
 
+    float *n_x = state.n_x;
+    float *n_y = state.n_y;
+    float *n_vx = state.n_vx;
+    float *n_vy = state.n_vy;
     
     for (int nodeFrom = 0; nodeFrom < graph->amountOfNodes; nodeFrom++) {
         
         for (int nodeTo = nodeFrom + 1; nodeTo < graph->amountOfNodes; nodeTo++) {
 
-            Vector2 difference = Vector2Subtract(nodesData[nodeTo].coords, nodesData[nodeFrom].coords);
+            Vector2 coordsTo   = {.x = n_x[nodeTo], .y = n_y[nodeTo]};
+            Vector2 coordsFrom = {.x = n_x[nodeFrom], .y = n_y[nodeFrom]};
+            
+            Vector2 difference = Vector2Subtract(coordsTo, coordsFrom);
             float distance = sqrtf(Vector2LengthSqr(difference) + 400.0f);
 
-            float repulsionForce = (nodeRepulsion / (distance * distance)) * deltatime;
+            float repulsionForce = (nodeRepulsion / (distance * distance)) * deltaTime;
             Vector2 changedVelocity = Vector2Scale(difference, repulsionForce); 
 
             nodesData[nodeFrom].velocity = Vector2Subtract(nodesData[nodeFrom].velocity, changedVelocity);
@@ -382,20 +389,20 @@ void step_graph_frame(Graph *graph, NodePos *nodesData, float deltatime, float z
         float stretch = distance - graph->arcArray[edge].length * ARC_EXTEND * zoomLevel;
         float pullForce = NODE_PUSH * zoomLevel * stretch;
 
-        Vector2 changedVelocity = Vector2Scale(difference, (pullForce / distance) * deltatime);
+        Vector2 changedVelocity = Vector2Scale(difference, (pullForce / distance) * deltaTime);
 
         nodesData[nodeFrom].velocity = Vector2Add(nodesData[nodeFrom].velocity, changedVelocity);
         nodesData[nodeTo].velocity = Vector2Subtract(nodesData[nodeTo].velocity, changedVelocity);
     }
 
     Vector2 screenCenter = { SCREEN_WIDTH * 0.5f, SCREEN_HEIGHT * 0.5f };
-    float slowdown = powf(damping, deltatime);
+    float slowdown = powf(damping, deltaTime);
     float restspeedSquared = restSpeed * restSpeed;
 
     for (int node = 0; node < graph->amountOfNodes; node++) {
 
         Vector2 screenCenterDirection = Vector2Subtract(screenCenter, nodesData[node].coords);
-        nodesData[node].velocity = Vector2Add(nodesData[node].velocity, Vector2Scale(screenCenterDirection, gravity * deltatime));
+        nodesData[node].velocity = Vector2Add(nodesData[node].velocity, Vector2Scale(screenCenterDirection, gravity * deltaTime));
 
         nodesData[node].velocity = Vector2Scale(nodesData[node].velocity, slowdown);
 
@@ -404,7 +411,7 @@ void step_graph_frame(Graph *graph, NodePos *nodesData, float deltatime, float z
             nodesData[node].velocity = Vector2Zero();
         }
 
-        nodesData[node].coords = Vector2Add(nodesData[node].coords, Vector2Scale(nodesData[node].velocity, deltatime));
+        nodesData[node].coords = Vector2Add(nodesData[node].coords, Vector2Scale(nodesData[node].velocity, deltaTime));
     }
 }
 
