@@ -5,11 +5,14 @@
 #include "yaxiong.h"
 #include "eulerTour.h"
 
-#define NODE_AMOUNT 200
+#define NODE_AMOUNT 2000
 #define EXTRA_ARC_AMOUNT 500
 
 int main(void)
 {
+    double time_taken;
+    clock_t t;
+
     // Generate graph for edmond johnson
     srand(SEED);
     Graph ejGraph = create_sc_digraph(NODE_AMOUNT, EXTRA_ARC_AMOUNT);
@@ -17,8 +20,12 @@ int main(void)
     //printGraph(ejGraph);
 
     // Run Edmond Johnson
-    edmond_johnson(ejGraph);
-    printf("\n\nEdmond Johnson completed\n");
+    // Calculate the time taken by yax
+    t = clock();
+    yaxiong(ejGraph);
+    t = clock() - t;
+    time_taken = ((double)t)/CLOCKS_PER_SEC; // in seconds
+    printf("\n\nEdmonds-Johnson completed - time taken: %lf\n", time_taken);
     //printGraph(ejGraph);
 
     // Generate graph for Yaxiong with a resat seed so it becomes identical
@@ -26,10 +33,14 @@ int main(void)
     Graph yaxGraph = create_sc_digraph(NODE_AMOUNT, EXTRA_ARC_AMOUNT);
 
     // Run Yaxiong
+    // Calculate the time taken by yax
+    t = clock();
     yaxiong(yaxGraph);
-    printf("\n\nYaxiong completed\n");
+    t = clock() - t;
+    time_taken = ((double)t)/CLOCKS_PER_SEC; // in seconds
+    printf("\n\nYaxiong completed - time taken: %lf\n", time_taken);
 
-    printGraph(yaxGraph);
+    //printGraph(yaxGraph);
 
     //run_visualization(&ejGraph);
 
@@ -38,8 +49,8 @@ int main(void)
     //printEulerTour(yaxGraph);
 
     unsigned short *path = NULL;
-    int pathLength = eulerTourPath(yaxGraph, &path);
-    run_visualization(&yaxGraph, path, pathLength);
+    //int pathLength = eulerTourPath(yaxGraph, &path);
+    //run_visualization(&yaxGraph, path, pathLength);
 
     return 0;
 }
