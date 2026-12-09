@@ -5,7 +5,7 @@ add_library(functions
         eulerTour.c
         eulerTour.h
         graphGen.c
-        yaxiong.c
+        linZhao.c
         dijkstra.c
         visualization.c
 )
