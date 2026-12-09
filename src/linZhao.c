@@ -1,10 +1,10 @@
-#include "yaxiong.h"
+#include "linZhao.h"
 #include "dijkstra.h"
 
-void yaxiong(Graph graph){
+void lin_zhao(Graph graph){
     // Step 1: Set initial solution
     for (int i = 0; i < graph.amountOfArcs; i++){
-        graph.arcArray[i].yaxR = graph.arcArray[i].length;
+        graph.arcArray[i].lzR = graph.arcArray[i].length;
     }
 
     // Initial arc (s,t), doesn't matter which since all are unfeasible.
@@ -35,7 +35,7 @@ void yaxiong(Graph graph){
             } 
             
             else {
-                printf("Yaxiong error: Shortest path is not continuous");
+                printf("linZhao error: Shortest path is not continuous");
                 return;
             }
         }
@@ -47,23 +47,23 @@ void yaxiong(Graph graph){
             // R(i,j) = min{d(i), d(t)} + R(i, j) - min{d(j), d(t)};
             int iDelta = fmin(iterArc->nodeFrom->distFromSrc, currArcPtr->nodeFrom->distFromSrc);
             int jDelta = fmin(iterArc->nodeTo->distFromSrc, currArcPtr->nodeFrom->distFromSrc);
-            iterArc->yaxR = iDelta + iterArc->yaxR - jDelta;
+            iterArc->lzR = iDelta + iterArc->lzR - jDelta;
 
             // Adjust weight according to flow
             switch (iterArc->flow)
             {
             case 0:
-                iterArc->yaxWeight = 0;
+                iterArc->lzWeight = 0;
                 iterArc->residualWeight = false;
                 // Save an unfeasible arc for later
                 unfeasibleArcPtr = iterArc;
                 break;
             case 1:
-                iterArc->yaxWeight = iterArc->yaxR;
+                iterArc->lzWeight = iterArc->lzR;
                 iterArc->residualWeight = false;
                 break;
             default:
-                iterArc->yaxWeight = 0;
+                iterArc->lzWeight = 0;
                 iterArc->residualWeight = true;
                 break;
             }
