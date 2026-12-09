@@ -1,6 +1,6 @@
 #include "graphGen.h"
 #define MAX_ATTEMPTS 20
-
+#define ROAD_CHANCE 0.5f
 /**
  *
  * @param amountOfNodes amount of nodes in the graph
@@ -45,8 +45,24 @@ void add_arc(Graph *digraph, int nodeFrom, int nodeTo) {
     //update arc values
     arcArray[digraph->amountOfArcs].nodeTo = &nodeArray[nodeTo];
     arcArray[digraph->amountOfArcs].nodeFrom = &nodeArray[nodeFrom];
-    arcArray[digraph->amountOfArcs].length = rand() % MAX_ARC_LENGTH + 1;
     arcArray[digraph->amountOfArcs].id = digraph->amountOfArcs;
+
+    //check if opposite arc exists, cause then length should be the same
+    bool update_length = true;
+
+    for (int i = 0; i < nodeArray[nodeTo].amountArcsOut;i++) {
+        if (nodeArray[nodeTo].arcsOut[i]->nodeTo->id == nodeFrom) {
+
+            update_length = false;
+            arcArray[digraph->amountOfArcs].length = nodeArray[nodeTo].arcsOut[i]->length;
+            break;
+        }
+    }
+
+    if (update_length) {
+        arcArray[digraph->amountOfArcs].length = rand() % MAX_ARC_LENGTH + 1;
+    }
+
 
     //update nodeFrom values in nodeArray
     nodeArray[nodeFrom].arcsOut[nodeArray[nodeFrom].amountArcsOut] = &arcArray[digraph->amountOfArcs];
@@ -77,6 +93,15 @@ void spanning_tree(Graph *digraph, int amountOfNodes) {
 
         digraph->nodeArray[i].id = i;
         add_arc(digraph, connectFrom, i);
+
+        //chance to add an arc going opposite direction
+
+        double chance = (double) rand() / RAND_MAX;
+
+        if (chance < ROAD_CHANCE) {
+            add_arc(digraph,i,connectFrom);
+        }
+
     }
 }
 
