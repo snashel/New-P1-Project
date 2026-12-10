@@ -123,26 +123,26 @@ void circulation_problem(Graph stronglyConnectedDigraph, Node **higherInDegreeNo
 }
 
 void edmonds_johnson(Graph stronglyConnectedDigraph) {
-    // Creates two arrays for all nodes with a higher in-degree or out-degree
-    Node **higherInDegreeNodes = malloc(sizeof(Node *) * stronglyConnectedDigraph.amountOfNodes);
-    if (higherInDegreeNodes == NULL) {
-        printf("Not enough memory for allocation of higher in-degree nodes array");
-        exit(EXIT_FAILURE);
-    }
-    int oddInDegreeNodeAmount = 0; //Used to count how many
-
-    Node **higherOutDegreeNodes = malloc(sizeof(Node *) * stronglyConnectedDigraph.amountOfNodes);
-    if (higherOutDegreeNodes == NULL) {
-        printf("Not enough memory for allocation of higher out-degree nodes array");
-        exit(EXIT_FAILURE);
-    }
-    int oddOutDegreeNodeAmount = 0;
-
     //Sets flow to one as each arc should be traversed at least 1 time
     set_flow_to_one(stronglyConnectedDigraph);
 
     //Check if the graph is not of even degree (the same amount of in- and outdegree arcs for each node)
     if (!is_even_degree(stronglyConnectedDigraph)) {
+        // Creates two arrays for all nodes with a higher in-degree or out-degree
+        Node **higherInDegreeNodes = malloc(sizeof(Node *) * stronglyConnectedDigraph.amountOfNodes);
+        if (higherInDegreeNodes == NULL) {
+            printf("Not enough memory for allocation of higher in-degree nodes array");
+            exit(EXIT_FAILURE);
+        }
+        int oddInDegreeNodeAmount = 0; //Amount of nodes in higherInDegreeNodes
+
+        Node **higherOutDegreeNodes = malloc(sizeof(Node *) * stronglyConnectedDigraph.amountOfNodes);
+        if (higherOutDegreeNodes == NULL) {
+            printf("Not enough memory for allocation of higher out-degree nodes array");
+            exit(EXIT_FAILURE);
+        }
+        int oddOutDegreeNodeAmount = 0; //Amount of nodes in higherOutDegreeNodes
+
         //Construct the two arrays with the given graph
         odd_degree_array_construction(stronglyConnectedDigraph, higherInDegreeNodes, higherOutDegreeNodes,
                                       &oddInDegreeNodeAmount,
@@ -150,8 +150,8 @@ void edmonds_johnson(Graph stronglyConnectedDigraph) {
 
         circulation_problem(stronglyConnectedDigraph, higherInDegreeNodes, higherOutDegreeNodes, oddInDegreeNodeAmount,
                             oddOutDegreeNodeAmount);
-    }
 
-    free(higherInDegreeNodes);
-    free(higherOutDegreeNodes);
+        free(higherInDegreeNodes);
+        free(higherOutDegreeNodes);
+    }
 }
