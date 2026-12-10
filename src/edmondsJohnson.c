@@ -9,7 +9,7 @@
  */
 bool is_even_degree(Graph digraph) {
     for (int i = 0; i < digraph.amountOfNodes; i++) {
-        if (digraph.nodeArray[i].amountArcsIn - digraph.nodeArray[i].amountArcsOut != 0) {
+        if (digraph.nodeArray[i].amountArcsIn != digraph.nodeArray[i].amountArcsOut) {
             return false;
         }
     }
