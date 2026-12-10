@@ -1,4 +1,4 @@
-#include "edmondJohnson.h"
+#include "edmondsJohnson.h"
 #include "dijkstra.h"
 
 /**
@@ -122,7 +122,7 @@ void circulation_problem(Graph stronglyConnectedDigraph, Node **positiveDegreeNo
     }
 }
 
-void edmond_johnson(Graph stronglyConnectedDigraph) {
+void edmonds_johnson(Graph stronglyConnectedDigraph) {
     // Creates two arrays for all nodes with positive or negative degree of arcs
     Node **positiveDegreeNodes = malloc(sizeof(Node *) * stronglyConnectedDigraph.amountOfNodes);
     if (positiveDegreeNodes == NULL) {

@@ -3,7 +3,7 @@
 
 #include "functions.h"
 
-void edmond_johnson(Graph stronglyConnectedDigraph);
+void edmonds_johnson(Graph stronglyConnectedDigraph);
 void circulation_problem(Graph stronglyConnectedDigraph, Node** positiveDegreeNodes, Node** negativeDegreeNodes, int oddInDegreeNodeAmount, int oddOutDegreeNodeAmount);
 
 
