@@ -1,6 +1,6 @@
 #include "graphGen.h"
 #define MAX_ATTEMPTS 20
-#define ROAD_CHANCE 0.5f
+#define ROAD_CHANCE 0.5
 /**
  *
  * @param amountOfNodes amount of nodes in the graph

@@ -5,7 +5,7 @@
 #include "linZhao.h"
 #include "eulerTour.h"
 
-#define NODE_AMOUNT 10
+#define NODE_AMOUNT 1000
 #define EXTRA_ARC_AMOUNT 14
 
 int main(void)
