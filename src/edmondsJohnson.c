@@ -1,6 +1,30 @@
-#include "edmondJohnson.h"
+#include "edmondsJohnson.h"
 #include "dijkstra.h"
 
+/**
+ * Set the flow of each arc to 1
+ * @param digraph A graph containing directed arcs with belonging flow
+ */
+void set_flow_to_one(Graph digraph) {
+    for (int i = 0; i < digraph.amountOfArcs; i++) {
+        digraph.arcArray[i].flow = 1;
+    }
+}
+
+/**
+ * Checks if the graph is already even
+ * @param oddInDegreeNodeAmount Amount of nodes with higher in degree than out degree
+ * @param oddOutDegreeNodeAmount Amount of nodes with higher out degree than in degree
+ * @return true if oddInDegreeNodeAmount and oddOutDegreeNodeAmount both are 0
+ */
+bool is_even_degree(Graph digraph) {
+    for (int i = 0; i < digraph.amountOfNodes; i++) {
+        if (digraph.nodeArray[i].amountArcsIn - digraph.nodeArray[i].amountArcsOut != 0) {
+            return false;
+        }
+    }
+    return true;
+}
 
 /**
  * This function updates the arrays with the positive or negative degree nodes and find the length of these (which would be the same)
@@ -21,6 +45,7 @@ void odd_degree_array_construction(Graph digraph, Node **positiveDegreeNodes, No
         }
     }
 
+    //Realloc memory to match correct one
     Node **tempReallocArray;
     tempReallocArray = realloc(negativeDegreeNodes, sizeof(Node *) * *oddOutDegreeNodeAmount);
     if (tempReallocArray == NULL && *oddOutDegreeNodeAmount != 0) {
@@ -35,31 +60,6 @@ void odd_degree_array_construction(Graph digraph, Node **positiveDegreeNodes, No
         exit(EXIT_FAILURE);
     }
     positiveDegreeNodes = tempReallocArray;
-}
-
-/**
- * Checks if the graph is already even
- * @param oddInDegreeNodeAmount Amount of nodes with higher in degree than out degree
- * @param oddOutDegreeNodeAmount Amount of nodes with higher out degree than in degree
- * @return true if oddInDegreeNodeAmount and oddOutDegreeNodeAmount both are 0
- */
-bool is_even_degree(Graph digraph) {
-    for (int i = 0; i < digraph.amountOfNodes; i++) {
-        if (digraph.nodeArray[i].amountArcsIn - digraph.nodeArray[i].amountArcsOut != 0) {
-            return false;
-        }
-    }
-    return true;
-}
-
-/**
- * Set the flow of each arc to 1
- * @param digraph A graph containing directed arcs with belonging flow
- */
-void set_flow_to_one(Graph digraph) {
-    for (int i = 0; i < digraph.amountOfArcs; i++) {
-        digraph.arcArray[i].flow = 1;
-    }
 }
 
 /**
@@ -98,24 +98,15 @@ Node *odd_node(Node **oddDegreeNodeArray, int arraySize) {
  */
 void circulation_problem(Graph stronglyConnectedDigraph, Node **positiveDegreeNodes, Node **negativeDegreeNodes,
                          int oddInDegreeNodeAmount, int oddOutDegreeNodeAmount) {
-
     Node *currentPositiveNode, *currentNegativeNode;
 
     while (1) {
         // Use the two arrays to send
         currentPositiveNode = odd_node(positiveDegreeNodes, oddInDegreeNodeAmount);
-        if (currentPositiveNode == NULL) {
-            // printf("All positive degree nodes are now balanced \n");
-        }
-
         currentNegativeNode = odd_node(negativeDegreeNodes, oddOutDegreeNodeAmount);
-        if (currentNegativeNode == NULL) {
-            //printf("All negative degree nodes are now balanced \n");
-        }
 
         // Check if all nodes now are balanced
         if (currentPositiveNode == NULL && currentNegativeNode == NULL) {
-            //printf("ALL NODES ARE BALANCED\n");
             break;
         }
 
@@ -131,7 +122,7 @@ void circulation_problem(Graph stronglyConnectedDigraph, Node **positiveDegreeNo
     }
 }
 
-void edmond_johnson(Graph stronglyConnectedDigraph) {
+void edmonds_johnson(Graph stronglyConnectedDigraph) {
     // Creates two arrays for all nodes with positive or negative degree of arcs
     Node **positiveDegreeNodes = malloc(sizeof(Node *) * stronglyConnectedDigraph.amountOfNodes);
     if (positiveDegreeNodes == NULL) {
@@ -150,18 +141,17 @@ void edmond_johnson(Graph stronglyConnectedDigraph) {
     //Sets flow to one as each arc should be traversed at least 1 time
     set_flow_to_one(stronglyConnectedDigraph);
 
-    //Check if the graph is of even degree (the same amount of in- and outdegree arcs for each node)
+    //Check if the graph is not of even degree (the same amount of in- and outdegree arcs for each node)
     if (!is_even_degree(stronglyConnectedDigraph)) {
         //Construct the two arrays with the given graph
         odd_degree_array_construction(stronglyConnectedDigraph, positiveDegreeNodes, negativeDegreeNodes,
                                       &oddInDegreeNodeAmount,
                                       &oddOutDegreeNodeAmount);
 
-        circulation_problem(stronglyConnectedDigraph, positiveDegreeNodes, negativeDegreeNodes, oddInDegreeNodeAmount, oddOutDegreeNodeAmount);
+        circulation_problem(stronglyConnectedDigraph, positiveDegreeNodes, negativeDegreeNodes, oddInDegreeNodeAmount,
+                            oddOutDegreeNodeAmount);
     }
 
     free(positiveDegreeNodes);
     free(negativeDegreeNodes);
 }
-
-

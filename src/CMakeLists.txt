@@ -1,11 +1,11 @@
 
 add_library(functions
         functions.c
-        edmondJohnson.c
+        edmondsJohnson.c
         eulerTour.c
         eulerTour.h
         graphGen.c
-        yaxiong.c
+        linZhao.c
         dijkstra.c
         visualization.c
 )

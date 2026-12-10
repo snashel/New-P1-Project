@@ -33,7 +33,7 @@ int dijkstra(Graph *graph, Arc **path, Node *nodeFrom, Node *nodeTo, bool direct
     // until the destination node is found
     while (currentNode->id != nodeFrom->id) {
         
-        Arc *arcUsed = &graph->arcArray[foundPath[currentNode->id]];
+        Arc* arcUsed = &graph->arcArray[foundPath[currentNode->id]];
 
         if (arcUsed->nodeTo->id == currentNode->id) {
             
@@ -108,7 +108,7 @@ void yaxDijkstra(Graph *graph, int nodeFrom, int *foundPath) {
             // calculating the possible new weight to the node from start node
             Arc *currentArc = graph->nodeArray[currentNode].arcsOut[arcOut];
             int nextNode = currentArc->nodeTo->id;
-            int arcWeight = currentArc->yaxWeight;
+            int arcWeight = currentArc->lzWeight;
             int possibleWeight = yaxWeights[currentNode] + arcWeight;
             //printf("Yax weight: %d Arc weight: %d\n", yaxWeights[currentNode], arcWeight);
 
@@ -128,10 +128,10 @@ void yaxDijkstra(Graph *graph, int nodeFrom, int *foundPath) {
             Arc *currentArc = graph->nodeArray[currentNode].arcsIn[arcIn];
 
             // however, checks if the current arc is a residual arc, skips arc if it isnt
-            if (!currentArc->residualWeight) continue;
+            if (!currentArc->allowResidual) continue;
             
             int nextNode = currentArc->nodeFrom->id;
-            int arcWeight = currentArc->yaxWeight;
+            int arcWeight = currentArc->lzWeight;
             int possibleWeight = yaxWeights[currentNode] + arcWeight;
 
             if (!nodeVisited[nextNode] && possibleWeight <= yaxWeights[nextNode]) {

@@ -1,12 +1,12 @@
 #include "functions.h"
 #include "graphGen.h"
-#include "edmondJohnson.h"
+#include "edmondsJohnson.h"
 #include "visualization.h"
-#include "yaxiong.h"
+#include "linZhao.h"
 #include "eulerTour.h"
 
-#define NODE_AMOUNT 2000
-#define EXTRA_ARC_AMOUNT 500
+#define NODE_AMOUNT 10
+#define EXTRA_ARC_AMOUNT 14
 
 int main(void)
 {
@@ -20,12 +20,12 @@ int main(void)
     //printGraph(ejGraph);
 
     // Run Edmond Johnson
-    // Calculate the time taken by yax
+    // Calculate the time taken by edmonds
     t = clock();
-    yaxiong(ejGraph);
+    edmonds_johnson(ejGraph);
     t = clock() - t;
     time_taken = ((double)t)/CLOCKS_PER_SEC; // in seconds
-    printf("\n\nEdmonds-Johnson completed - time taken: %lf\n", time_taken);
+    printf("\n\nEdmond Johnson completed - time taken: %lf\n", time_taken);
     //printGraph(ejGraph);
 
     // Generate graph for Yaxiong with a resat seed so it becomes identical
@@ -35,10 +35,10 @@ int main(void)
     // Run Yaxiong
     // Calculate the time taken by yax
     t = clock();
-    yaxiong(yaxGraph);
+    lin_zhao(yaxGraph);
     t = clock() - t;
     time_taken = ((double)t)/CLOCKS_PER_SEC; // in seconds
-    printf("\n\nYaxiong completed - time taken: %lf\n", time_taken);
+    printf("\n\nLin Zhao completed - time taken: %lf\n", time_taken);
 
     //printGraph(yaxGraph);
 

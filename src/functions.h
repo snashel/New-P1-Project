@@ -14,14 +14,15 @@
 
 typedef struct node Node;
 typedef struct arc Arc;
+typedef struct graph Graph;
 
-typedef struct {
+struct graph {
     Node* nodeArray;
     Arc* arcArray;
     int amountOfNodes;
     int amountOfArcs;
 
-} Graph;
+};
 
 struct node {
     Arc* arcsIn[MAX_ARCS];
@@ -39,11 +40,11 @@ struct arc {
     unsigned short id;
     unsigned short length;
     unsigned short flow;
-    short yaxWeight;
-    short inTreeLabel;
-    int yaxR;
+    short lzWeight;
+    unsigned short inTreeLabel;
+    int lzR;
     bool isUsedInTree;
-    bool residualWeight;
+    bool allowResidual;
 };
 
 void printGraph(Graph graph);
