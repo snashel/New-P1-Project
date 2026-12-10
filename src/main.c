@@ -1,6 +1,6 @@
 #include "functions.h"
 #include "graphGen.h"
-#include "edmondJohnson.h"
+#include "edmondsJohnson.h"
 #include "visualization.h"
 #include "linZhao.h"
 #include "eulerTour.h"
@@ -17,7 +17,7 @@ int main(void)
     //printGraph(ejGraph);
 
     // Run Edmond Johnson
-    edmond_johnson(ejGraph);
+    edmonds_johnson(ejGraph);
     printf("\n\nEdmond Johnson completed\n");
     //printGraph(ejGraph);
 
