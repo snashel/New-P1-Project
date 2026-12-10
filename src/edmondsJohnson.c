@@ -2,16 +2,6 @@
 #include "dijkstra.h"
 
 /**
- * Set the flow of each arc to 1
- * @param graph A graph containing arcs with belonging flow
- */
-void set_flow_to_one(Graph graph) {
-    for (int i = 0; i < graph.amountOfArcs; i++) {
-        graph.arcArray[i].flow = 1;
-    }
-}
-
-/**
  * Checks if the graph is already even
  * @param oddInDegreeNodeAmount Amount of nodes with higher in degree than out degree
  * @param oddOutDegreeNodeAmount Amount of nodes with higher out degree than in degree
@@ -24,6 +14,16 @@ bool is_even_degree(Graph digraph) {
         }
     }
     return true;
+}
+
+/**
+ * Set the flow of each arc to 1
+ * @param graph A graph containing arcs with belonging flow
+ */
+void set_flow_to_one(Graph graph) {
+    for (int i = 0; i < graph.amountOfArcs; i++) {
+        graph.arcArray[i].flow = 1;
+    }
 }
 
 /**
@@ -123,11 +123,11 @@ void circulation_problem(Graph stronglyConnectedDigraph, Node **higherInDegreeNo
 }
 
 void edmonds_johnson(Graph stronglyConnectedDigraph) {
-    //Sets flow to one as each arc should be traversed at least 1 time
-    set_flow_to_one(stronglyConnectedDigraph);
-
     //Check if the graph is not of even degree (the same amount of in- and outdegree arcs for each node)
     if (!is_even_degree(stronglyConnectedDigraph)) {
+        //Sets flow to one as each arc should be traversed at least 1 time
+        set_flow_to_one(stronglyConnectedDigraph);
+
         // Creates two arrays for all nodes with a higher in-degree or out-degree
         Node **higherInDegreeNodes = malloc(sizeof(Node *) * stronglyConnectedDigraph.amountOfNodes);
         if (higherInDegreeNodes == NULL) {
