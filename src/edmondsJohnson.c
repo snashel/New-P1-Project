@@ -3,11 +3,11 @@
 
 /**
  * Set the flow of each arc to 1
- * @param digraph A graph containing directed arcs with belonging flow
+ * @param graph A graph containing arcs with belonging flow
  */
-void set_flow_to_one(Graph digraph) {
-    for (int i = 0; i < digraph.amountOfArcs; i++) {
-        digraph.arcArray[i].flow = 1;
+void set_flow_to_one(Graph graph) {
+    for (int i = 0; i < graph.amountOfArcs; i++) {
+        graph.arcArray[i].flow = 1;
     }
 }
 
