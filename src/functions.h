@@ -14,14 +14,15 @@
 
 typedef struct node Node;
 typedef struct arc Arc;
+typedef struct graph Graph;
 
-typedef struct {
+struct graph {
     Node* nodeArray;
     Arc* arcArray;
     int amountOfNodes;
     int amountOfArcs;
 
-} Graph;
+};
 
 struct node {
     Arc* arcsIn[MAX_ARCS];
