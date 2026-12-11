@@ -102,12 +102,13 @@ void simple_flow(Graph stronglyConnectedDigraph, Node **higherInDegreeNodes, Nod
     while (1) {
         // Use the two arrays to send
         currentHigherInDegreeNode = odd_node(higherInDegreeNodes, oddInDegreeNodeAmount);
-        currentHigherOutDegreeNode = odd_node(higherOutDegreeNodes, oddOutDegreeNodeAmount);
 
-        // Check if all nodes now are balanced
-        if (currentHigherInDegreeNode == NULL && currentHigherOutDegreeNode == NULL) {
+        // If the nodes from the first array are balanced, then all nodes are
+        if (currentHigherInDegreeNode == NULL) {
             break;
         }
+
+        currentHigherOutDegreeNode = odd_node(higherOutDegreeNodes, oddOutDegreeNodeAmount);
 
         // Call dijkstra for shortest path, create array of pointers to arcs used, directional
         Arc *shortestPath[stronglyConnectedDigraph.amountOfArcs];
