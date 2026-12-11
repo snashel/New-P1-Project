@@ -3,13 +3,12 @@
 
 /**
  * Checks if the graph is already even
- * @param oddInDegreeNodeAmount Amount of nodes with higher in degree than out degree
- * @param oddOutDegreeNodeAmount Amount of nodes with higher out degree than in degree
- * @return true if oddInDegreeNodeAmount and oddOutDegreeNodeAmount both are 0
+ * @param digraph A directed graph containing all nodes
+ * @return False if one node is not balanced, else return true
  */
 bool is_even_degree(Graph digraph) {
     for (int i = 0; i < digraph.amountOfNodes; i++) {
-        if (digraph.nodeArray[i].amountArcsIn - digraph.nodeArray[i].amountArcsOut != 0) {
+        if (digraph.nodeArray[i].amountArcsIn != digraph.nodeArray[i].amountArcsOut) {
             return false;
         }
     }
@@ -96,7 +95,7 @@ Node *odd_node(Node **oddDegreeNodeArray, int arraySize) {
  * @param oddInDegreeNodeAmount Amount of nodes with higher in degree than out degree
  * @param oddOutDegreeNodeAmount Amount of nodes with higher out degree than in degree
  */
-void circulation_problem(Graph stronglyConnectedDigraph, Node **higherInDegreeNodes, Node **higherOutDegreeNodes,
+void simple_flow(Graph stronglyConnectedDigraph, Node **higherInDegreeNodes, Node **higherOutDegreeNodes,
                          int oddInDegreeNodeAmount, int oddOutDegreeNodeAmount) {
     Node *currentHigherInDegreeNode, *currentHigherOutDegreeNode;
 
@@ -148,7 +147,7 @@ void edmonds_johnson(Graph stronglyConnectedDigraph) {
                                       &oddInDegreeNodeAmount,
                                       &oddOutDegreeNodeAmount);
 
-        circulation_problem(stronglyConnectedDigraph, higherInDegreeNodes, higherOutDegreeNodes, oddInDegreeNodeAmount,
+        simple_flow(stronglyConnectedDigraph, higherInDegreeNodes, higherOutDegreeNodes, oddInDegreeNodeAmount,
                             oddOutDegreeNodeAmount);
 
         free(higherInDegreeNodes);
