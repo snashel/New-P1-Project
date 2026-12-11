@@ -95,7 +95,7 @@ Node *odd_node(Node **oddDegreeNodeArray, int arraySize) {
  * @param oddInDegreeNodeAmount Amount of nodes with higher in degree than out degree
  * @param oddOutDegreeNodeAmount Amount of nodes with higher out degree than in degree
  */
-void circulation_problem(Graph stronglyConnectedDigraph, Node **higherInDegreeNodes, Node **higherOutDegreeNodes,
+void simple_flow(Graph stronglyConnectedDigraph, Node **higherInDegreeNodes, Node **higherOutDegreeNodes,
                          int oddInDegreeNodeAmount, int oddOutDegreeNodeAmount) {
     Node *currentHigherInDegreeNode, *currentHigherOutDegreeNode;
 
@@ -147,7 +147,7 @@ void edmonds_johnson(Graph stronglyConnectedDigraph) {
                                       &oddInDegreeNodeAmount,
                                       &oddOutDegreeNodeAmount);
 
-        circulation_problem(stronglyConnectedDigraph, higherInDegreeNodes, higherOutDegreeNodes, oddInDegreeNodeAmount,
+        simple_flow(stronglyConnectedDigraph, higherInDegreeNodes, higherOutDegreeNodes, oddInDegreeNodeAmount,
                             oddOutDegreeNodeAmount);
 
         free(higherInDegreeNodes);
