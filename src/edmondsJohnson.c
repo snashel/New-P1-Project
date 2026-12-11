@@ -3,9 +3,8 @@
 
 /**
  * Checks if the graph is already even
- * @param oddInDegreeNodeAmount Amount of nodes with higher in degree than out degree
- * @param oddOutDegreeNodeAmount Amount of nodes with higher out degree than in degree
- * @return true if oddInDegreeNodeAmount and oddOutDegreeNodeAmount both are 0
+ * @param digraph A directed graph containing all nodes
+ * @return False if one node is not balanced, else return true
  */
 bool is_even_degree(Graph digraph) {
     for (int i = 0; i < digraph.amountOfNodes; i++) {
