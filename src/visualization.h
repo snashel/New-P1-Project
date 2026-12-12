@@ -10,15 +10,15 @@
 #define SCREEN_WIDTH  1200  // int;   Pixels the tall way
 #define SCREEN_HEIGHT 900   // int;   Pixels the long way
 
-#define NUMBER_SIZE 30.0f  // float;   Node number size 
-#define NODE_RADIUS 30.0f  // float; Node radius
-#define ARC_EXTEND  4.0f   // float; Arc length graph multiplier
-#define LINE_THICK  3.0f   // float; Line thickness 
-#define ARROW_SIZE  20.0f  // float; Directional arrow height
-#define GRAPH_SPEED 20.0f  // float;   Speed to make graph settle
-#define NODE_PUSH   1.2f   // float; Each nodes repulsion force
-#define BUTTON_SIZE 35.0f  // float; Size of the path control buttons
-#define INFO_SIZE   30.0f  // float;   Size of information text size
+#define NUMBER_SIZE 30.0f  // float;  Node number size 
+#define NODE_RADIUS 30.0f  // float;  Node radius
+#define ARC_EXTEND  4.0f   // float;  Arc length graph multiplier
+#define LINE_THICK  3.0f   // float;  Line thickness 
+#define ARROW_SIZE  20.0f  // float;  Directional arrow height
+#define GRAPH_SPEED 20.0f  // float;  Speed to make graph settle
+#define NODE_PUSH   0.5f   // float;  Each nodes repulsion force
+#define BUTTON_SIZE 35.0f  // float;  Size of the path control buttons
+#define INFO_SIZE   30.0f  // float;  Size of information text size
 
 // Start index of Euler tour traversal speed and array of speeds (wl)
 // Speed is seconds wait between enumerating the Euler path visualization
@@ -81,13 +81,14 @@ typedef struct eulerTour {
 
 typedef struct visualState {
     
+    Camera2D cam;            // 2D camera view.
+    
     Nodes nodes;             // Positions of the nodes
     EulerTour eulerTour;     // State of the Euler tour
-    Vector2 mousePoint;      // Coordinates of the mouse point
     
     Graph *graph;            // Pointer to visualized graph
     
-    float zoom;              // Zoom level of the visualization
+    float avgArcLen;         // Average arc length, used for holding connected nodes together
     
     unsigned short grabNode; // Index to currently grabbed node
     ButtonState buttonState; // Currently clicked button
