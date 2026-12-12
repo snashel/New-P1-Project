@@ -37,9 +37,7 @@ int main(void)
     //printEulerTour(ejGraph);
     //printEulerTour(yaxGraph);
 
-    unsigned short *path = NULL;
-    int pathLength = eulerTourPath(yaxGraph, &path);
-    run_visualization(&yaxGraph, path, pathLength);
+    run_visualization(init_state(&yaxGraph));
 
     return 0;
 }
