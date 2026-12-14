@@ -125,7 +125,7 @@ void circulation_problem(Graph stronglyConnectedDigraph, Node **higherInDegreeNo
 void edmonds_johnson(Graph stronglyConnectedDigraph) {
     //Sets flow to one as each arc should be traversed at least 1 time
     set_flow_to_one(stronglyConnectedDigraph);
-    
+
     //Check if the graph is not of even degree (the same amount of in- and outdegree arcs for each node)
     if (!is_even_degree(stronglyConnectedDigraph)) {
         // Creates two arrays for all nodes with a higher in-degree or out-degree
