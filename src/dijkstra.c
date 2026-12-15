@@ -3,8 +3,8 @@
 
 
 // 2 different kinds of dijkstra
-void yaxDijkstra(Graph *graph, int nodeFrom, int *foundPath);
-void ejDijkstra(Graph *graph, int nodeFrom, int nodeTo, int *foundPath);
+void lz_dijkstra(Graph *graph, int nodeFrom, int *foundPath);
+void ej_dijkstra(Graph *graph, int nodeFrom, int nodeTo, int *foundPath);
 
 
 /***
@@ -13,19 +13,19 @@ void ejDijkstra(Graph *graph, int nodeFrom, int nodeTo, int *foundPath);
  * @param **path; the array of arc pointers to store the found path in
  * @param *nodeFrom; pointer to the start node
  * @param *nodeTo; pointer to the end node
- * @param directional; if the algorithm is directional or not, EJ = true, yax = false
+ * @param directional; if the algorithm is directional or not, EJ = true, lz = false
  * @return pathLength; amount of arcs it took to go to destination node
  */
 int dijkstra(Graph *graph, Arc **path, Node *nodeFrom, Node *nodeTo, bool directional) {
 
     // the length and arrayn of arcs used, index based
-    int foundPath[graph->amountOfArcs];
+    int foundPath[graph->amountOfNodes];
     int pathLength = 0;
 
     // branching based on directionality
-    if (!directional) yaxDijkstra(graph, nodeFrom->id, foundPath);
+    if (!directional) lz_dijkstra(graph, nodeFrom->id, foundPath);
 
-    else if (directional) ejDijkstra(graph, nodeFrom->id, nodeTo->id, foundPath);
+    else if (directional) ej_dijkstra(graph, nodeFrom->id, nodeTo->id, foundPath);
 
     // current node reversing found path
     Node *currentNode = nodeTo;
@@ -73,28 +73,28 @@ int dijkstra(Graph *graph, Arc **path, Node *nodeFrom, Node *nodeTo, bool direct
 }
 
 /***
- * Yax version of dijkstras pathfinding algorithm
+ * Lin Zhao version of dijkstras pathfinding algorithm
  * @param *graph; the graph
  * @param nodeFrom; id of start node
  * @param *foundPath; id array of arcs this algorithm will find
  */
-void yaxDijkstra(Graph *graph, int nodeFrom, int *foundPath) {
+void lz_dijkstra(Graph *graph, int nodeFrom, int *foundPath) {
 
     // declaring node count and visited/distances arrays
     int nodeCount = graph->amountOfNodes;
     bool nodeVisited[nodeCount];
-    unsigned int yaxWeights[nodeCount];
+    unsigned int lzWeights[nodeCount];
 
     // setting start values
     for (int i = 0; i < nodeCount; i++) {
 
         nodeVisited[i] = false;
-        yaxWeights[i] = UINT_MAX;
+        lzWeights[i] = UINT_MAX;
         graph->nodeArray[i].distFromSrc = SHRT_MAX;
     }
 
     // distance to itself is 0, and starts at nodeFrom
-    yaxWeights[nodeFrom] = 0;
+    lzWeights[nodeFrom] = 0;
     graph->nodeArray[nodeFrom].distFromSrc = 0;
     int currentNode = nodeFrom;
 
@@ -109,13 +109,12 @@ void yaxDijkstra(Graph *graph, int nodeFrom, int *foundPath) {
             Arc *currentArc = graph->nodeArray[currentNode].arcsOut[arcOut];
             int nextNode = currentArc->nodeTo->id;
             int arcWeight = currentArc->yaxWeight;
-            int possibleWeight = yaxWeights[currentNode] + arcWeight;
-            //printf("Yax weight: %d Arc weight: %d\n", yaxWeights[currentNode], arcWeight);
+            int possibleWeight = lzWeights[currentNode] + arcWeight;
 
             // if the node hasnt been visited and the weight is lower, save new weight and arc used in path
-            if (!nodeVisited[nextNode] && possibleWeight <= yaxWeights[nextNode]) {
+            if (!nodeVisited[nextNode] && possibleWeight <= lzWeights[nextNode]) {
 
-                yaxWeights[nextNode] = possibleWeight;
+                lzWeights[nextNode] = possibleWeight;
                 foundPath[nextNode] = currentArc->id;
                 graph->nodeArray[nextNode].distFromSrc = possibleWeight;
             }
@@ -132,11 +131,11 @@ void yaxDijkstra(Graph *graph, int nodeFrom, int *foundPath) {
             
             int nextNode = currentArc->nodeFrom->id;
             int arcWeight = currentArc->yaxWeight;
-            int possibleWeight = yaxWeights[currentNode] + arcWeight;
+            int possibleWeight = lzWeights[currentNode] + arcWeight;
 
-            if (!nodeVisited[nextNode] && possibleWeight <= yaxWeights[nextNode]) {
+            if (!nodeVisited[nextNode] && possibleWeight <= lzWeights[nextNode]) {
 
-                yaxWeights[nextNode] = possibleWeight;
+                lzWeights[nextNode] = possibleWeight;
                 foundPath[nextNode] = currentArc->id;
                 graph->nodeArray[nextNode].distFromSrc = possibleWeight;
             }
@@ -150,9 +149,9 @@ void yaxDijkstra(Graph *graph, int nodeFrom, int *foundPath) {
         int smallestWeight = INT_MAX;
         for (int node = 0; node < nodeCount; node++) {
 
-            if (!nodeVisited[node] && yaxWeights[node] < smallestWeight) {
+            if (!nodeVisited[node] && lzWeights[node] < smallestWeight) {
 
-                smallestWeight = yaxWeights[node];
+                smallestWeight = lzWeights[node];
                 currentNode = node;
             }
         }
@@ -160,13 +159,13 @@ void yaxDijkstra(Graph *graph, int nodeFrom, int *foundPath) {
 }
 
 /***
- * Edmond Johnson version of dijkstras pathfinding algorithm
+ * Edmonds Johnson version of dijkstras pathfinding algorithm
  * @param *graph; the graph
  * @param nodeFrom; id of the start node
  * @param nodeTo; id of the end node
  * @param *foundPath; id array of arcs this algorithm will find
  */
-void ejDijkstra(Graph *graph, int nodeFrom, int nodeTo, int *foundPath) {
+void ej_dijkstra(Graph *graph, int nodeFrom, int nodeTo, int *foundPath) {
 
     // declaring node count and visited/distances arrays
     int nodeCount = graph->amountOfNodes;
