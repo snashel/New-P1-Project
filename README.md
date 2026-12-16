@@ -8,7 +8,8 @@ Using Dijkstra's shortest path algorithm.
 
 ## Setup Guide
 Clone the project.
-Run the main.exe.
+Build it.
+Run main.exe.
 Profit.
 #### Modifying Node and Arc amount
 In the ```main.c``` file, ```NODE_AMOUNT``` and ```EXTRA_ARC_AMOUNT``` can be easily modified. It is recommended to have ```EXTRA_ARC_AMOUNT``` set to 2-4.
