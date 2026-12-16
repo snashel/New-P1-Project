@@ -21,7 +21,6 @@ struct graph {
     Arc* arcArray;
     int amountOfNodes;
     int amountOfArcs;
-
 };
 
 struct node {
