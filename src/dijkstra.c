@@ -186,20 +186,22 @@ void ej_dijkstra(Graph *graph, int nodeFrom, int nodeTo, int *foundPath) {
     // looping until the destination node has been found
     while (currentNode != nodeTo) {
 
+        Node *nodePtr = &graph->nodeArray[currentNode];
+
         // looping over all outgoing arcs in the node
-        for (int arc = 0; arc < graph->nodeArray[currentNode].amountArcsOut; arc++) {
+        for (int arc = 0; arc < nodePtr->amountArcsOut; arc++) {
 
             // getting the arc pointer to store in path, and next node the arc goes to
             // calculating the possible new distance to the node from the start node
-            int nextNode = graph->nodeArray[currentNode].arcsOut[arc]->nodeTo->id;
-            int arcLength = graph->nodeArray[currentNode].arcsOut[arc]->length;
+            int nextNode = nodePtr->arcsOut[arc]->nodeTo->id;
+            int arcLength = nodePtr->arcsOut[arc]->length;
             int possibleDistance = distances[currentNode] + arcLength;
 
             // if the node hasnt been visited and the distance is shorter, save new distance and arc used in path
             if (!nodeVisited[nextNode] && possibleDistance <= distances[nextNode]) {
 
                 distances[nextNode] = possibleDistance;
-                foundPath[nextNode] = graph->nodeArray[currentNode].arcsOut[arc]->id;
+                foundPath[nextNode] = nodePtr->arcsOut[arc]->id;
             }
         }
         
