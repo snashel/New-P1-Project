@@ -5,14 +5,21 @@
 #include "linZhao.h"
 #include "eulerTour.h"
 
-#define NODE_AMOUNT 1000
-#define EXTRA_ARC_AMOUNT 14
+#define Arc mana
+#define Rectangle mana2
+#define CloseWindow kys
+#define ShowCursor kys2
+#include "external/glfw/src/internal.h"
+#undef Arc
+#undef Rectangle
+#undef CloseWindow
+#undef ShowCursor
+
+#define NODE_AMOUNT 2000
+#define EXTRA_ARC_AMOUNT 2
 
 int main(void)
 {
-    double time_taken;
-    clock_t t;
-
     // Generate graph for edmond johnson
     srand(SEED);
     Graph ejGraph = create_sc_digraph(NODE_AMOUNT, EXTRA_ARC_AMOUNT);
@@ -21,11 +28,22 @@ int main(void)
 
     // Run Edmond Johnson
     // Calculate the time taken by edmonds
-    t = clock();
+
+
+    LARGE_INTEGER StartingTime, EndingTime, ElapsedMicroseconds;
+    LARGE_INTEGER Frequency;
+
+    QueryPerformanceFrequency(&Frequency);
+    QueryPerformanceCounter(&StartingTime);
+
     edmonds_johnson(ejGraph);
-    t = clock() - t;
-    time_taken = ((double)t)/CLOCKS_PER_SEC; // in seconds
-    printf("\n\nEdmond Johnson completed - time taken: %lf\n", time_taken);
+
+    QueryPerformanceCounter(&EndingTime);
+
+    ElapsedMicroseconds.QuadPart = EndingTime.QuadPart - StartingTime.QuadPart;
+    ElapsedMicroseconds.QuadPart *= 1000000;
+    ElapsedMicroseconds.QuadPart /= Frequency.QuadPart;
+    printf("\n\nEdmond Johnson completed - time taken: %lf seconds\n", (double) ElapsedMicroseconds.QuadPart/1000000);
     //printGraph(ejGraph);
 
     // Generate graph for Yaxiong with a resat seed so it becomes identical
@@ -34,11 +52,17 @@ int main(void)
 
     // Run Yaxiong
     // Calculate the time taken by yax
-    t = clock();
+    QueryPerformanceCounter(&StartingTime);
+
     lin_zhao(yaxGraph);
-    t = clock() - t;
-    time_taken = ((double)t)/CLOCKS_PER_SEC; // in seconds
-    printf("\n\nLin Zhao completed - time taken: %lf\n", time_taken);
+
+    QueryPerformanceCounter(&EndingTime);
+
+    ElapsedMicroseconds.QuadPart = EndingTime.QuadPart - StartingTime.QuadPart;
+    ElapsedMicroseconds.QuadPart *= 1000000;
+    ElapsedMicroseconds.QuadPart /= Frequency.QuadPart;
+    printf("\n\nLin and Zhao completed - time taken: %lf seconds\n", (double) ElapsedMicroseconds.QuadPart/1000000);
+
 
     //printGraph(yaxGraph);
 
