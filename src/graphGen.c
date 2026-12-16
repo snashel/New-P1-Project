@@ -227,14 +227,13 @@ void modified_Tarjans_algorithm(Graph *digraph, int *startTime, int *inverseStar
     inverseStarttime[*globalStartTime] = currentNode_index;
 
     for (int i = 0; i < digraph->nodeArray[currentNode_index].amountArcsOut; i++) {
-        int nextNodeIndex = (digraph->nodeArray[currentNode_index].arcsOut[i]->nodeTo - digraph->nodeArray);
+        int nextNodeIndex = digraph->nodeArray[currentNode_index].arcsOut[i]->nodeTo->id;
 
         if (startTime[nextNodeIndex] == 0) {
             modified_Tarjans_algorithm(digraph, startTime, inverseStarttime, low, globalStartTime, nextNodeIndex);
-            low[currentNode_index] = fmin(low[currentNode_index], low[nextNodeIndex]);
         }
+        low[currentNode_index] = fmin(low[currentNode_index], low[nextNodeIndex]);
         // we no longer need to check if instack since the stack is gone
-        low[currentNode_index] = fmin(low[currentNode_index], startTime[nextNodeIndex]);
     }
 
     //when discovering an scc
