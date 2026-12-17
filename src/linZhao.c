@@ -1,7 +1,16 @@
 #include "linZhao.h"
 #include "dijkstra.h"
+#include <assert.h>
 
-void lin_zhao(Graph graph){
+void lin_zhao(Graph graph, int testOC){
+    // For testing optimality conditions. Storing p(i) for each node.
+    int *p = (int)malloc(graph.amountOfNodes * sizeof(int));
+    if (testOC){
+        for (int i = 0; i < graph.amountOfNodes; i++){
+            p[graph.nodeArray->id] = 0;
+        }
+    }
+
     // Step 1: Set initial solution
     for (int i = 0; i < graph.amountOfArcs; i++){
         graph.arcArray[i].lzR = graph.arcArray[i].length;
@@ -68,7 +77,50 @@ void lin_zhao(Graph graph){
                 break;
             }
         }
+
+        // For testing optimality conditions, update p(i) for each node
+        if (testOC){
+        for (int i = 0; i < graph.amountOfNodes; i++){
+                Node* iterNode = &graph.nodeArray[i];
+                p[iterNode->id] += fmin(iterNode->distFromSrc, currArcPtr->nodeFrom->distFromSrc);
+            }
+        }
+
         // Also part of step 2, pick new unfeasible arc
         currArcPtr = unfeasibleArcPtr;
+    }
+
+    // Testing optimality conditions
+    if(testOC){
+        for (int i = 0; i < graph.amountOfArcs; i++){
+            Arc* iterArc = &graph.arcArray[i];
+
+            // R(i,j)=d(i,j)+p(i)-p(j)
+            assert(iterArc->lzR == iterArc->length + p[iterArc->nodeFrom->id] - p[iterArc->nodeTo->id]);
+
+            // if flow = 1 then R(i,j) >= 0, if flow > 1, then R(i,j) = 0
+            if (iterArc->flow == 1){
+                assert(iterArc->lzR >= 0);
+            } else if (iterArc->flow > 1){
+                assert(iterArc->lzR == 0);
+            }
+
+            // Flow of all arcs >= 1
+            assert(iterArc->flow >= 1);
+        }
+
+            // Flow into a node == flow out of a node
+        for (int i = 0; i < graph.amountOfNodes; i++){
+            Node* iterNode = &graph.nodeArray[i];
+            int flowIn = 0;
+            int flowOut = 0;
+            for (int j = 0; j < iterNode->amountArcsIn; j++){
+                flowIn += iterNode->arcsIn[j]->flow;
+            }
+            for (int j = 0; j < iterNode->amountArcsOut; j++){
+                flowOut += iterNode->arcsOut[j]->flow;
+            }
+            assert(flowIn == flowOut);
+        }
     }
 }
