@@ -58,6 +58,10 @@ void lin_zhao(Graph graph, int testOC){
             int jDelta = fmin(iterArc->nodeTo->distFromSrc, currArcPtr->nodeFrom->distFromSrc);
             iterArc->lzR = iDelta + iterArc->lzR - jDelta;
 
+            // For testing optimality conditions, update p(i) for each node
+            if (testOC){
+                p[iterArc->nodeFrom->id] += iDelta;
+            }
             // Adjust weight according to flow
             switch (iterArc->flow)
             {
@@ -78,13 +82,6 @@ void lin_zhao(Graph graph, int testOC){
             }
         }
 
-        // For testing optimality conditions, update p(i) for each node
-        if (testOC){
-        for (int i = 0; i < graph.amountOfNodes; i++){
-                Node* iterNode = &graph.nodeArray[i];
-                p[iterNode->id] += fmin(iterNode->distFromSrc, currArcPtr->nodeFrom->distFromSrc);
-            }
-        }
 
         // Also part of step 2, pick new unfeasible arc
         currArcPtr = unfeasibleArcPtr;
