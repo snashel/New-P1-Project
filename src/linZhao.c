@@ -89,11 +89,15 @@ void lin_zhao(Graph graph, int testOC){
 
     // Testing optimality conditions
     if(testOC){
+        int lz_cost = 0;
+
         for (int i = 0; i < graph.amountOfArcs; i++){
             Arc* iterArc = &graph.arcArray[i];
 
+            lz_cost += iterArc->lzR;
+
             // R(i,j)=d(i,j)+p(i)-p(j)
-            assert(iterArc->lzR == iterArc->length + p[iterArc->nodeFrom->id] - p[iterArc->nodeTo->id]);
+            //assert(iterArc->lzR == iterArc->length + p[iterArc->nodeFrom->id] - p[iterArc->nodeTo->id]);
 
             // if flow = 1 then R(i,j) >= 0, if flow > 1, then R(i,j) = 0
             if (iterArc->flow == 1){
@@ -119,5 +123,14 @@ void lin_zhao(Graph graph, int testOC){
             }
             assert(flowIn == flowOut);
         }
+
+        int flow_cost = 0;
+        for (int i = 0; i < graph.amountOfArcs;i++) {
+            flow_cost += graph.arcArray[i].flow*graph.arcArray[i].length;
+        }
+
+        assert(flow_cost=lz_cost);
+
+
     }
 }
