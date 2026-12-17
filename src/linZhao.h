@@ -3,6 +3,6 @@
 
 #include "functions.h"
 
-void yaxiong(Graph graph);
+void lin_zhao(Graph graph);
 
 #endif //P1_YAXIONG_H

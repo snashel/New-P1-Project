@@ -45,6 +45,7 @@ typedef enum : unsigned char {
     TOGGLE_PATH,
     REVERSE_PATH,
     RESET_PATH,
+    FREEZE_PHYSICS,
     INCREASE_SPEED,
     DECREASE_SPEED,
     ZOOM_IN,
@@ -91,6 +92,7 @@ typedef struct visualState {
     float avgArcLen;         // Average arc length, used for holding connected nodes together
     
     unsigned short grabNode; // Index to currently grabbed node
+    bool frozen;             // If physics are frozen or not
     ButtonState buttonState; // Currently clicked button
     
 } VisualState;
@@ -118,6 +120,7 @@ void run_visualization(VisualState state);
 #define B_INCREASE_R (Vector2){.x = SIDE_CONTROLS.x + BUTTON_SIZE, .y = SIDE_CONTROLS.y - (5.0f + BUTTON_SIZE)}
 #define B_INCREASE_L (Vector2){.x = SIDE_CONTROLS.x - BUTTON_SIZE, .y = SIDE_CONTROLS.y - (5.0f + BUTTON_SIZE)}
 
+#define B_FREEZE_PHYSICS (Vector2){.x = SIDE_CONTROLS.x, .y = SIDE_CONTROLS.y - (5.0f * 2.0f + BUTTON_SIZE * 5.0f)}
 
 #define B_DECREASE_T (Vector2){.x = SIDE_CONTROLS.x, .y = SIDE_CONTROLS.y + (5.0f + BUTTON_SIZE * 3.0f)}
 #define B_DECREASE_R (Vector2){.x = SIDE_CONTROLS.x - BUTTON_SIZE, .y = SIDE_CONTROLS.y + (5.0f + BUTTON_SIZE)}

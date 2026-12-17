@@ -87,4 +87,3 @@ int construct_euler_tour(Node* startNode, unsigned short** eulerianTour, unsigne
 
     return restOfTourLength + nextArc->length;
 }
-

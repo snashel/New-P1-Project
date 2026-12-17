@@ -107,8 +107,8 @@ void run_visualization(VisualState state) {
     float totalVelocity = 1.0f;
     float deltaTime = 0.0f;
 
-    float *x = state.nodes.x;
-    float *y = state.nodes.y;
+    float *restrict x = state.nodes.x;
+    float *restrict y = state.nodes.y;
     
     EulerTour *restrict tour = &state.eulerTour;
 
@@ -121,7 +121,7 @@ void run_visualization(VisualState state) {
         deltaTime = GetFrameTime() > 0.05f ? 0.05f : GetFrameTime();
         timer += deltaTime;
 
-        if (totalVelocity) totalVelocity = step_graph_frame(state, deltaTime * GRAPH_SPEED);
+        if (totalVelocity && !state.frozen) totalVelocity = step_graph_frame(state, deltaTime * GRAPH_SPEED);
 
         if (tour->show && !tour->pause && timer >= SPEED[tour->speed]) {
 
@@ -194,6 +194,8 @@ void run_visualization(VisualState state) {
         DrawRectangle(B_ZOOM_OUT.x - BUTTON_SIZE, B_ZOOM_OUT.y - BUTTON_SIZE / 8.0f, BUTTON_SIZE * 2.0f, BUTTON_SIZE / 4.0f, BLACK);
         DrawRectangle(B_ZOOM_IN.x - BUTTON_SIZE, B_ZOOM_IN.y - BUTTON_SIZE / 8.0f, BUTTON_SIZE * 2.0f, BUTTON_SIZE / 4.0f, BLACK);
         DrawRectangle(B_ZOOM_IN.x - BUTTON_SIZE / 8.0f, B_ZOOM_IN.y - BUTTON_SIZE, BUTTON_SIZE / 4.0f, BUTTON_SIZE * 2.0f, BLACK);
+
+        DrawCircle(B_FREEZE_PHYSICS.x, B_FREEZE_PHYSICS.y, BUTTON_SIZE, state.frozen == true ? RED : GREEN);
 
         EndDrawing();
     }
@@ -459,6 +461,13 @@ static void process_click_release(VisualState *state) {
             }
             break;
 
+        case FREEZE_PHYSICS:
+            if (CheckCollisionPointCircle(mousePoint, B_FREEZE_PHYSICS, BUTTON_SIZE)) {
+
+                state->frozen = !state->frozen;
+            }
+            break;
+
         case DRAG_NODE:
             break;
 
@@ -482,6 +491,7 @@ static void process_click_press(VisualState *state) {
     else if (CheckCollisionPointCircle(mousePoint, B_REVERSE, BUTTON_SIZE))                      state->buttonState = REVERSE_PATH;
     else if (CheckCollisionPointCircle(mousePoint, B_ZOOM_IN, BUTTON_SIZE))                      state->buttonState = ZOOM_IN;
     else if (CheckCollisionPointCircle(mousePoint, B_ZOOM_OUT, BUTTON_SIZE))                     state->buttonState = ZOOM_OUT;
+    else if (CheckCollisionPointCircle(mousePoint, B_FREEZE_PHYSICS, BUTTON_SIZE))               state->buttonState = FREEZE_PHYSICS;
     else if (CheckCollisionPointTriangle(mousePoint, B_NEXT_L, B_NEXT_R, B_NEXT_T))              state->buttonState = NEXT_ARC;
     else if (CheckCollisionPointTriangle(mousePoint, B_PREVIOUS_R, B_PREVIOUS_T, B_PREVIOUS_L))  state->buttonState = PREVIOUS_ARC;
     else if (CheckCollisionPointTriangle(mousePoint, B_INCREASE_T, B_INCREASE_L, B_INCREASE_R))  state->buttonState = INCREASE_SPEED;

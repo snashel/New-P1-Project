@@ -1,8 +1,8 @@
 #include "functions.h"
 #include "graphGen.h"
-#include "edmondJohnson.h"
+#include "edmondsJohnson.h"
 #include "visualization.h"
-#include "yaxiong.h"
+#include "linZhao.h"
 #include "eulerTour.h"
 
 #define NODE_AMOUNT 2000
@@ -26,12 +26,10 @@ int main(void)
     Graph yaxGraph = create_sc_digraph(NODE_AMOUNT, EXTRA_ARC_AMOUNT);
 
     // Run Yaxiong
-    yaxiong(yaxGraph);
+    linZhao(yaxGraph);
     printf("\n\nYaxiong completed\n");
 
     printGraph(yaxGraph);
-
-    //run_visualization(&ejGraph);
 
     //Perform the eulerian tour and print it
     //printEulerTour(ejGraph);

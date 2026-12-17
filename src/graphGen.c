@@ -1,6 +1,6 @@
 #include "graphGen.h"
 #define MAX_ATTEMPTS 20
-
+#define ROAD_CHANCE 0.5
 /**
  *
  * @param amountOfNodes amount of nodes in the graph
@@ -45,8 +45,24 @@ void add_arc(Graph *digraph, int nodeFrom, int nodeTo) {
     //update arc values
     arcArray[digraph->amountOfArcs].nodeTo = &nodeArray[nodeTo];
     arcArray[digraph->amountOfArcs].nodeFrom = &nodeArray[nodeFrom];
-    arcArray[digraph->amountOfArcs].length = rand() % MAX_ARC_LENGTH + 1;
     arcArray[digraph->amountOfArcs].id = digraph->amountOfArcs;
+
+    //check if opposite arc exists, cause then length should be the same
+    bool update_length = true;
+
+    for (int i = 0; i < nodeArray[nodeTo].amountArcsOut;i++) {
+        if (nodeArray[nodeTo].arcsOut[i]->nodeTo->id == nodeFrom) {
+
+            update_length = false;
+            arcArray[digraph->amountOfArcs].length = nodeArray[nodeTo].arcsOut[i]->length;
+            break;
+        }
+    }
+
+    if (update_length) {
+        arcArray[digraph->amountOfArcs].length = rand() % MAX_ARC_LENGTH + 1;
+    }
+
 
     //update nodeFrom values in nodeArray
     nodeArray[nodeFrom].arcsOut[nodeArray[nodeFrom].amountArcsOut] = &arcArray[digraph->amountOfArcs];
@@ -73,10 +89,20 @@ void spanning_tree(Graph *digraph, int amountOfNodes) {
         int connectFrom;
         do {
             connectFrom = rand() % i;
-        } while ((digraph->nodeArray[connectFrom].amountArcsOut) == MAX_ARCS - 1); // ensure that there is at least one empty spot in arcout array
+        } while (digraph->nodeArray[connectFrom].amountArcsOut == MAX_ARCS);
 
         digraph->nodeArray[i].id = i;
         add_arc(digraph, connectFrom, i);
+
+        //chance to add an arc going opposite direction
+
+        double chance = (double) rand() / RAND_MAX;
+
+        if (chance < ROAD_CHANCE && digraph->nodeArray[connectFrom].amountArcsOut != MAX_ARCS) // if the attempt succeeds 4 times, then it tries to add a 5 in arc which is impossible
+        {
+            add_arc(digraph,i,connectFrom);
+        }
+
     }
 }
 
@@ -201,14 +227,13 @@ void modified_Tarjans_algorithm(Graph *digraph, int *startTime, int *inverseStar
     inverseStarttime[*globalStartTime] = currentNode_index;
 
     for (int i = 0; i < digraph->nodeArray[currentNode_index].amountArcsOut; i++) {
-        int nextNodeIndex = (digraph->nodeArray[currentNode_index].arcsOut[i]->nodeTo - digraph->nodeArray);
+        int nextNodeIndex = digraph->nodeArray[currentNode_index].arcsOut[i]->nodeTo->id;
 
         if (startTime[nextNodeIndex] == 0) {
             modified_Tarjans_algorithm(digraph, startTime, inverseStarttime, low, globalStartTime, nextNodeIndex);
-            low[currentNode_index] = fmin(low[currentNode_index], low[nextNodeIndex]);
         }
+        low[currentNode_index] = fmin(low[currentNode_index], low[nextNodeIndex]);
         // we no longer need to check if instack since the stack is gone
-        low[currentNode_index] = fmin(low[currentNode_index], startTime[nextNodeIndex]);
     }
 
     //when discovering an scc
@@ -223,7 +248,7 @@ void modified_Tarjans_algorithm(Graph *digraph, int *startTime, int *inverseStar
             x = startTime[currentNode_index] + random_value;
         } while (digraph->nodeArray[inverseStarttime[x]].amountArcsOut == MAX_ARCS);
 
-        //get a node that has a spot in NOT in the scc
+        //get a node that has a spot NOT in the scc
         do {
             y = rand() % startTime[currentNode_index];
         } while (digraph->nodeArray[inverseStarttime[y]].amountArcsIn == MAX_ARCS);
@@ -231,7 +256,7 @@ void modified_Tarjans_algorithm(Graph *digraph, int *startTime, int *inverseStar
         //add the found arc
         add_arc(digraph, inverseStarttime[x], inverseStarttime[y]);
 
-        //update the low value so that we know the node is connected to whiever node NOT in the scc
+        //update the low value so that we know the node is connected to whichever node NOT in the scc
         low[currentNode_index] = y;
     }
 }
@@ -277,4 +302,3 @@ void add_random_arcs(Graph *digraph,int amountOfNodes, int amountOfArcs) {
 
 
 }
-
