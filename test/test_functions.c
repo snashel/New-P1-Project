@@ -56,7 +56,7 @@ int main(void) {
 
     // LIN ZHAO
     Graph graph = strongly_connected_graph();
-    lin_zhao(graph);
+    lin_zhao(graph, 1);
 
     // Test if all arcs have flow
     for (int i = 0; i < graph.amountOfArcs; i++) {

@@ -4,7 +4,7 @@
 
 void lin_zhao(Graph graph, int testOC){
     // For testing optimality conditions. Storing p(i) for each node.
-    int *p = (int)malloc(graph.amountOfNodes * sizeof(int));
+    int *p = malloc(graph.amountOfNodes * sizeof(int));
     if (testOC){
         for (int i = 0; i < graph.amountOfNodes; i++){
             p[graph.nodeArray->id] = 0;

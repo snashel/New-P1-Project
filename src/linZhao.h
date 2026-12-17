@@ -3,6 +3,6 @@
 
 #include "functions.h"
 
-void lin_zhao(Graph graph);
+void lin_zhao(Graph graph, int testOC);
 
 #endif //P1_LINZHAO_H

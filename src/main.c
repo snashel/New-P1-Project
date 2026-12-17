@@ -35,7 +35,7 @@ int main(void)
     // Run Yaxiong
     // Calculate the time taken by yax
     t = clock();
-    lin_zhao(yaxGraph);
+    lin_zhao(yaxGraph, 1);
     t = clock() - t;
     time_taken = ((double)t)/CLOCKS_PER_SEC; // in seconds
     printf("\n\nLin Zhao completed - time taken: %lf\n", time_taken);
