@@ -121,6 +121,8 @@ void run_visualization(VisualState state) {
         deltaTime = GetFrameTime() > 0.05f ? 0.05f : GetFrameTime();
         timer += deltaTime;
 
+        if (IsKeyReleased(KEY_ENTER)) ToggleFullscreen();
+
         if (totalVelocity && !state.frozen) totalVelocity = step_graph_frame(state, deltaTime * GRAPH_SPEED);
 
         if (tour->show && !tour->pause && timer >= SPEED[tour->speed]) {
@@ -178,7 +180,7 @@ void run_visualization(VisualState state) {
         DrawText(TextFormat(" Zoom level:  %.2f", state.cam.zoom), 10, 10 + INFO_SIZE * 4, INFO_SIZE, BLACK);
         DrawText(TextFormat(" FPS: %d", GetFPS()), 10, 10 + INFO_SIZE * 5, INFO_SIZE, BLACK);
 
-        if (tour->pause) DrawText("PAUSED", SCREEN_WIDTH / 2 - 50, 10, INFO_SIZE, BLACK);
+        if (tour->pause) DrawText("PAUSED", GetScreenWidth() / 2 - 50, 10, INFO_SIZE, BLACK);
 
         DrawCircle(BOTTOM_CONTROLS.x, BOTTOM_CONTROLS.y, BUTTON_SIZE, tour->pause == true ? RED : GREEN);
         DrawTriangle(B_NEXT_T, B_NEXT_L, B_NEXT_R, BLACK);
@@ -276,7 +278,8 @@ static float step_graph_frame(VisualState state, float deltaTime) {
         vy[nodeTo]   = velocityTo.y;
     }
 
-    Vector2 screenCenter = { SCREEN_WIDTH * 0.5f, SCREEN_HEIGHT * 0.5f };
+    Vector2 screenCenter = { GetScreenWidth() * 0.5f, GetScreenHeight() * 0.5f };
+    printf("%f %f\n", screenCenter.x, screenCenter.y);
     float slowdown = powf(damping, deltaTime);
     float restspeedSquared = restSpeed * restSpeed;
     

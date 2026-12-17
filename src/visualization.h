@@ -27,9 +27,9 @@ static const float SPEED[] = { 2.0f, 1.5f, 1.25f, 1.0f, 0.75f, 0.5f, 0.25f, 0.10
 
 // Coordinates of the controls, center point of pause button at bottom and toggle button on side
 // Bottom controls: Play/Pause, Next, Previous, Reset, Reverse
-#define BOTTOM_CONTROLS (Vector2){ .x = SCREEN_WIDTH * 0.5f, .y = SCREEN_HEIGHT - BUTTON_SIZE - 3.0F }
+#define BOTTOM_CONTROLS (Vector2){ .x = GetScreenWidth() * 0.5f, .y = GetScreenHeight() - BUTTON_SIZE - 3.0F }
 // Side controls: Toggle path, Increse/Decrease speed, Zoom in/out
-#define SIDE_CONTROLS   (Vector2){ .x = 3.0f + BUTTON_SIZE,  .y = SCREEN_HEIGHT * 0.5f }
+#define SIDE_CONTROLS   (Vector2){ .x = 3.0f + BUTTON_SIZE,  .y = GetScreenHeight() * 0.5f }
 
 // Do not touch.
  

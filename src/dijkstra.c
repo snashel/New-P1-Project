@@ -89,7 +89,7 @@ void lz_dijkstra(Graph *graph, int nodeFrom, int *foundPath) {
     for (int i = 0; i < nodeCount; i++) {
 
         nodeVisited[i] = false;
-        lzWeights[i] = UINT_MAX;
+        lzWeights[i] = INT_MAX;
         graph->nodeArray[i].distFromSrc = SHRT_MAX;
     }
 
@@ -146,7 +146,7 @@ void lz_dijkstra(Graph *graph, int nodeFrom, int *foundPath) {
 
         // setting a high start weight, and then looping over all unvisited node
         // finds the node with lowest weight whos arcs to loop over
-        int smallestWeight = UINT_MAX;
+        int smallestWeight = INT_MAX;
         for (int node = 0; node < nodeCount; node++) {
 
             if (!nodeVisited[node] && lzWeights[node] < smallestWeight) {
@@ -176,7 +176,7 @@ void ej_dijkstra(Graph *graph, int nodeFrom, int nodeTo, int *foundPath) {
     for (int i = 0; i < nodeCount; i++) {
 
         nodeVisited[i] = false;
-        distances[i] = UINT_MAX;
+        distances[i] = INT_MAX;
     }
 
     // distance to itself is 0, and starts at nodeFrom
@@ -209,7 +209,7 @@ void ej_dijkstra(Graph *graph, int nodeFrom, int nodeTo, int *foundPath) {
         
         // setting a high start weight, and then looping over all unvisited node
         // finds the node with lowest weight whos arcs to loop over
-        int smallestDistance = UINT_MAX;
+        int smallestDistance = INT_MAX;
         for (int node = 0; node < nodeCount; node++) {
 
             if (!nodeVisited[node] && distances[node] < smallestDistance) {

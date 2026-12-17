@@ -5,8 +5,8 @@
 #include "linZhao.h"
 #include "eulerTour.h"
 
-#define NODE_AMOUNT 2000
-#define EXTRA_ARC_AMOUNT 5000
+#define NODE_AMOUNT 200
+#define EXTRA_ARC_AMOUNT 500
 
 int main(void)
 {
@@ -14,28 +14,28 @@ int main(void)
     srand(SEED);
     Graph ejGraph = create_sc_digraph(NODE_AMOUNT, EXTRA_ARC_AMOUNT);
     printf("\n\nGraph generated with seed: %d\n", SEED);
-    //printGraph(ejGraph);
+    printGraph(ejGraph);
 
     // Run Edmond Johnson
-    edmond_johnson(ejGraph);
+    edmonds_johnson(ejGraph);
     printf("\n\nEdmond Johnson completed\n");
     //printGraph(ejGraph);
 
     // Generate graph for Yaxiong with a resat seed so it becomes identical
     srand(SEED);
-    Graph yaxGraph = create_sc_digraph(NODE_AMOUNT, EXTRA_ARC_AMOUNT);
+    Graph lzGraph = create_sc_digraph(NODE_AMOUNT, EXTRA_ARC_AMOUNT);
 
     // Run Yaxiong
-    linZhao(yaxGraph);
+    lin_zhao(lzGraph);
     printf("\n\nYaxiong completed\n");
 
-    printGraph(yaxGraph);
+    printGraph(lzGraph);
 
     //Perform the eulerian tour and print it
     //printEulerTour(ejGraph);
     //printEulerTour(yaxGraph);
 
-    run_visualization(init_state(&yaxGraph));
+    run_visualization(init_state(&lzGraph));
 
     return 0;
 }
