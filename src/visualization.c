@@ -121,7 +121,13 @@ void run_visualization(VisualState state) {
         deltaTime = GetFrameTime() > 0.05f ? 0.05f : GetFrameTime();
         timer += deltaTime;
 
-        if (IsKeyReleased(KEY_ENTER)) ToggleFullscreen();
+        if (IsKeyReleased(KEY_ENTER)) {
+
+            ToggleFullscreen();
+            Vector2 screenCenter = { GetScreenWidth() * 0.5f, GetScreenHeight() * 0.5f };
+            state.cam.offset = screenCenter;
+            state.cam.target = screenCenter;
+        }
 
         if (totalVelocity && !state.frozen) totalVelocity = step_graph_frame(state, deltaTime * GRAPH_SPEED);
 
@@ -279,7 +285,6 @@ static float step_graph_frame(VisualState state, float deltaTime) {
     }
 
     Vector2 screenCenter = { GetScreenWidth() * 0.5f, GetScreenHeight() * 0.5f };
-    printf("%f %f\n", screenCenter.x, screenCenter.y);
     float slowdown = powf(damping, deltaTime);
     float restspeedSquared = restSpeed * restSpeed;
     
