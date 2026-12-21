@@ -25,7 +25,8 @@ To run the visualisation, go to the ```main.c``` file, and find the code snippet
 and un-comment which graph to visualise. Then, rebuild project, run it, and the visualisation will show.
 
 ## Build Guide
-### Using gcc:
+CLion method recommended.
+### Using gcc (probably Linux-only):
 Make sure [gcc](https://gcc.gnu.org/install/) and [raylib](https://www.raylib.com/index.html) is installed.\
 Open terminal and cd into the source code directory ```/New-P1-Project/src/```.\
 Run the command below.
@@ -36,7 +37,7 @@ Now the program can be run.
 ```
 ./main
 ```
-### Using CMake:
+### Using CMake (probably Linux-only):
 Make sure [CMake](https://cmake.org/download/) and [gcc](https://gcc.gnu.org/install/) (or another C compiler) is installed.\
 Open terminal and cd into the project directory ```/New-P1-Project/```\
 Generate the build folder.
@@ -51,7 +52,9 @@ And now the program can be run.
 ```
 ./build/src/main
 ```
-
+### Using CLion:
+Open in CLion.\
+Run the main configuration.
 #### Project members
 - Henrik F.B. Jensen
 - Jakob Haaning Andersen
