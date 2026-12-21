@@ -288,7 +288,7 @@ void add_random_arcs(Graph *digraph,int amountOfNodes, int amountOfArcs) {
         }while ((digraph->nodeArray[randomNodeTo].amountArcsIn == MAX_ARCS || randomNodeFrom == randomNodeTo) &&  stopCounter < MAX_ATTEMPTS);
 
         if (stopCounter >= MAX_ATTEMPTS) {
-            printf("too few arcs\n");
+            printf("Error! Too many arcs. Max is ~4x node amount.\n");
             exit(EXIT_FAILURE);
         }
 

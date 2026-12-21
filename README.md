@@ -1,4 +1,5 @@
 # P1-Project
+Link to the GitHub repository: https://github.com/snashel/New-P1-Project
 ## Routing of Winter Service Vehicles
 ### Procedural Generation of a Strongly Connected Digraph
 Done using Tarjan's algorithm as a helper.
@@ -50,7 +51,7 @@ cmake --build build
 ```
 And now the program can be run.
 ```
-./build/src/main
+./build/bin/main
 ```
 ### Using CLion:
 Open in CLion.\

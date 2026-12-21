@@ -43,8 +43,8 @@ int main(void) {
 
 
     // Perform the eulerian tour and print it.
-    // printEulerTour(ejGraph);  // Edmonds & Johnson Euler tour.
-    // printEulerTour(lzGraph);  // Lin & Zhao Euler tour.
+    printEulerTour(ejGraph);  // Edmonds & Johnson Euler tour.
+    printEulerTour(lzGraph);  // Lin & Zhao Euler tour.
 
     
     // Initialize the visualization structure and run it.
