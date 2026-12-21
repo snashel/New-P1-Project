@@ -54,4 +54,3 @@ void printEulerTour(Graph digraph);
 int eulerTourPath(Graph digraph, unsigned short **path);
 
 #endif //P1_FUNCTIONS_H
-
