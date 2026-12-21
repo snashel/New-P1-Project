@@ -26,22 +26,28 @@ and un-comment which graph to visualize. Then, build and run ```main.exe``` and 
 
 ## Build Guide
 ### Using gcc:
-Make sure [gcc](https://gcc.gnu.org/install/) and [raylib](https://www.raylib.com/index.html) is installed.
-Open terminal and cd into the source code directory ```/New-P1-Project/src/```.
-Run the command below.
+Make sure [gcc](https://gcc.gnu.org/install/) and [raylib](https://www.raylib.com/index.html) is installed.\
+Open terminal and cd into the source code directory ```/New-P1-Project/src/```.\
+Run the command below.\
 ```
 gcc main.c dijkstra.c edmondsJohnson.c eulerTour.c functions.c graphGen.c linZhao.c visualization.c -lm -lraylib -o main.exe
 ```
 Now ```main.exe``` is built and ready.
 ### Using CMake:
-Make sure CMake is installed.
-Open terminal and cd into the project directory ```/New-P1-Project/```
+Make sure CMake is installed.\
+Open terminal and cd into the project directory ```/New-P1-Project/```\
 Generate the build folder.
-```cmake -S . -B build```
+```
+cmake -S . -B build
+```
 Build the program.
-```cmake --build build```
+```
+cmake --build build
+```
 And now the program can be run.
-```./build/src/main```
+```
+./build/src/main
+```
 
 #### Project members
 - Henrik F.B. Jensen
