@@ -1,11 +1,11 @@
 
 add_library(functions
         functions.c
-        edmondJohnson.c
+        edmondsJohnson.c
         eulerTour.c
         eulerTour.h
         graphGen.c
-        yaxiong.c
+        linZhao.c
         dijkstra.c
         visualization.c
 )
@@ -13,14 +13,16 @@ add_library(functions
 target_include_directories(functions PUBLIC .)
 
 find_package(raylib QUIET)
-include(FetchContent)
-FetchContent_Declare(
+if (NOT raylib)
+    include(FetchContent)
+    FetchContent_Declare(
         raylib
         GIT_REPOSITORY "https://github.com/raysan5/raylib.git"
         GIT_TAG "master"
         GIT_PROGRESS TRUE
-)
-FetchContent_MakeAvailable(raylib)
+    )
+    FetchContent_MakeAvailable(raylib)
+endif()
 
 add_executable(main main.c)
 

@@ -1,5 +1,5 @@
 #include "functions.h"
-#include "yaxiong.h"
+#include "linZhao.h"
 
 // Define testing framework
 #define TEST(description, condition) do { \
@@ -56,7 +56,7 @@ int main(void) {
 
     // YAXIONG
     Graph graph = strongly_connected_graph();
-    yaxiong(graph);
+    lin_zhao(graph);
 
     // Test if all arcs have flow
     for (int i = 0; i < graph.amountOfArcs; i++) {
