@@ -13,13 +13,13 @@
 
 #define NUMBER_SIZE 30.0f  // float;  Node number size 
 #define NODE_RADIUS 30.0f  // float;  Node radius
-#define ARC_EXTEND  4.0f   // float;  Arc length graph multiplier
-#define LINE_THICK  3.0f   // float;  Line thickness 
+#define ARC_EXTEND  4.00f  // float;  Arc length graph multiplier
+#define LINE_THICK  3.00f  // float;  Line thickness 
 #define ARROW_SIZE  20.0f  // float;  Directional arrow height
 #define GRAPH_SPEED 20.0f  // float;  Speed to make graph settle
-#define NODE_PUSH   0.5f   // float;  Each nodes repulsion force
-#define BUTTON_SIZE 35.0f  // float;  Size of the path control buttons
-#define INFO_SIZE   30.0f  // float;  Size of information text size
+#define NODE_PUSH   0.50f  // float;  Each nodes repulsion force
+#define BUTTON_SIZE 25.0f  // float;  Size of the path control buttons
+#define INFO_SIZE   20.0f  // float;  Size of information text size
 #define ZOOM_DETAIL 0.20f  // float;  At what zoom does arrows and numbers vanish.
 
 // Start index of Euler tour traversal speed and array of speeds (wl)

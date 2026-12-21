@@ -2,7 +2,7 @@
 #include "visualization.h"
 
 
-static float step_graph_frame(VisualState state, float deltaTime);
+static void step_graph_frame(VisualState *state, float deltaTime);
 static void step_tour(VisualState *state);
 static unsigned int find_arc(VisualState state);
 static void process_click_release(VisualState *state);
@@ -100,19 +100,18 @@ void run_visualization(VisualState state) {
 
     srand(1);
 
-    float timer = 0.0f;
-    float totalVelocity = 1.0f;
-    float deltaTime = 0.0f;
-
     float *restrict x = state.nodes.x;
     float *restrict y = state.nodes.y;
     
     EulerTour *restrict tour = &state.eulerTour;
 
     SetConfigFlags(FLAG_WINDOW_RESIZABLE);
-    InitWindow(SCREEN_WIDTH, SCREEN_HEIGHT, "P1 - Graph");
+    InitWindow(SCREEN_WIDTH, SCREEN_HEIGHT, "P1 - Routing of a Winter Service Vehicle");
     SetTargetFPS(0);
 
+    float timer = 0.0f;
+    float deltaTime = 0.0f;
+    
     while (!WindowShouldClose()) {
 
         if (IsKeyReleased(KEY_ENTER)) ToggleBorderlessWindowed();
@@ -121,7 +120,7 @@ void run_visualization(VisualState state) {
         deltaTime = GetFrameTime() > 0.05f ? 0.05f : GetFrameTime();
         timer += deltaTime;
 
-        if (totalVelocity && !state.frozen) totalVelocity = step_graph_frame(state, deltaTime * GRAPH_SPEED);
+        if (!state.frozen) step_graph_frame(&state, deltaTime * GRAPH_SPEED);
 
         if (tour->show && !tour->pause && timer >= SPEED[tour->speed]) {
 
@@ -142,8 +141,6 @@ void run_visualization(VisualState state) {
             Vector2 graphPoint = GetScreenToWorld2D(GetMousePosition(), state.cam);
             x[state.grabNode] = graphPoint.x;
             y[state.grabNode] = graphPoint.y;
-
-            totalVelocity = 1.0f;
 
             if (!tour->pause) tour->pause = true;
         }
@@ -203,23 +200,23 @@ void run_visualization(VisualState state) {
     CloseWindow();
 }
 
-static float step_graph_frame(VisualState state, float deltaTime) {
+static void step_graph_frame(VisualState *state, float deltaTime) {
     
     float gravity = 0.15f;
     float damping = 0.07f;
     float restSpeed = 1.0f;
 
-    float avgArcLen = state.avgArcLen * ARC_EXTEND;
-    Arc *restrict arcArray = state.graph->arcArray;
-    unsigned int amountOfArcs = state.graph->amountOfArcs;
-    unsigned int amountOfNodes = state.graph->amountOfNodes;
+    float avgArcLen = state->avgArcLen * ARC_EXTEND;
+    Arc *restrict arcArray = state->graph->arcArray;
+    unsigned int amountOfArcs = state->graph->amountOfArcs;
+    unsigned int amountOfNodes = state->graph->amountOfNodes;
 
     float nodeRepulsion = NODE_PUSH * avgArcLen * avgArcLen;
 
-    float *restrict x  = state.nodes.x;
-    float *restrict y  = state.nodes.y;
-    float *restrict vx = state.nodes.vx;
-    float *restrict vy = state.nodes.vy;
+    float *restrict x  = state->nodes.x;
+    float *restrict y  = state->nodes.y;
+    float *restrict vx = state->nodes.vx;
+    float *restrict vy = state->nodes.vy;
 
     for (unsigned int nodeFrom = 0; nodeFrom < amountOfNodes - 1; nodeFrom++) {
 
@@ -310,7 +307,7 @@ static float step_graph_frame(VisualState state, float deltaTime) {
         y[node] = coords.y;
     }
 
-    return totalVelocity;
+    if (!totalVelocity) state->frozen = true;
 }
 
 static void step_tour(VisualState *state) {
