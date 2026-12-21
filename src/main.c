@@ -1,18 +1,16 @@
+
 #include "functions.h"
 #include "graphGen.h"
 #include "edmondsJohnson.h"
 #include "visualization.h"
 #include "linZhao.h"
 #include "eulerTour.h"
-#include <stdlib.h>
 
-#define NODE_AMOUNT 200
-#define EXTRA_ARC_AMOUNT 500
 
 int main(void) {
 
-    int nodeCount = 50;
-    int arcCount = 100;
+    int nodeCount = 0;
+    int arcCount = 0;
     printf("  Give node and arc count - Arc count minimum 2x node count\n  Example: 30 60\n  - ");
     scanf(" %d %d", &nodeCount, &arcCount);
     

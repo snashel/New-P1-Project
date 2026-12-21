@@ -1,5 +1,4 @@
 #include "dijkstra.h"
-#include "functions.h"
 
 
 // 2 different kinds of dijkstra

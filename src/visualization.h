@@ -2,6 +2,7 @@
 #pragma once
 
 #include "functions.h"
+#include "eulerTour.h"
 #include "raylib.h"
 #include "raymath.h"
 
@@ -23,7 +24,7 @@
 
 // Start index of Euler tour traversal speed and array of speeds (wl)
 // Speed is seconds wait between enumerating the Euler path visualization
-#define START_SPEED 4 //                                              v
+#define START_SPEED 4 //                                               v
 static const float SPEED[] = { 2.0f, 1.5f, 1.25f, 1.0f, 0.75f, 0.5f, 0.25f, 0.10f, 0.05f, 0.01f, 0.005f, 0.001f, 0.0001f };
 
 // Coordinates of the controls, center point of pause button at bottom and toggle button on side

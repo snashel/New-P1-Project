@@ -1,8 +1,5 @@
 
 #include "visualization.h"
-#include "functions.h"
-#include "eulerTour.h"
-#include <raylib.h>
 
 
 static float step_graph_frame(VisualState state, float deltaTime);
@@ -529,7 +526,7 @@ static void draw_arc(VisualState state, Vector2 nodeFrom, Vector2 nodeTo, Color 
     Vector2 direction = Vector2Scale(difference, 1.0f / distance);
     Vector2 perpendicular = { direction.y, -direction.x };
 
-    float curveStrength = distance * 0.15f;
+    float curveStrength = distance * 0.075f;
     Vector2 dragPoint = Vector2Add(middle, Vector2Scale(perpendicular, curveStrength));
 
     DrawSplineSegmentBezierQuadratic(nodeFrom, dragPoint, nodeTo, LINE_THICK, color);

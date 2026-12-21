@@ -1,7 +1,5 @@
 #include "functions.h"
-
 #include "eulerTour.h"
-#include <stdlib.h>
 
 
 void printGraph(Graph graph) {
