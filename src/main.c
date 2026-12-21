@@ -49,7 +49,7 @@ int main(void) {
     
     // Initialize the visualization structure and run it.
     // run_visualization(init_state(&ejGraph));  // Edmonds & Johnson visualization.
-    run_visualization(init_state(&lzGraph));  // Lin & Zhao visualization.
+    // run_visualization(init_state(&lzGraph));  // Lin & Zhao visualization.
 
     
     return 0;
