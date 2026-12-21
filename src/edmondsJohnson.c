@@ -33,32 +33,32 @@ void set_flow_to_one(Graph graph) {
  * @param oddInDegreeNodeAmount Amount of nodes with higher in degree than out degree
  * @param oddOutDegreeNodeAmount Amount of nodes with higher out degree than in degree
  */
-void odd_degree_array_construction(Graph digraph, Node **higherInDegreeNodes, Node **higherOutDegreeNodes,
+void odd_degree_array_construction(Graph digraph, Node ***higherInDegreeNodes, Node ***higherOutDegreeNodes,
                                    int *oddInDegreeNodeAmount,
                                    int *oddOutDegreeNodeAmount) {
     for (int i = 0; i < digraph.amountOfNodes; i++) {
         if (digraph.nodeArray[i].amountArcsIn - digraph.nodeArray[i].amountArcsOut < 0) {
-            higherOutDegreeNodes[(*oddOutDegreeNodeAmount)++] = &digraph.nodeArray[i];
+            (*higherOutDegreeNodes)[(*oddOutDegreeNodeAmount)++] = &digraph.nodeArray[i];
         } else if (digraph.nodeArray[i].amountArcsIn - digraph.nodeArray[i].amountArcsOut > 0) {
-            higherInDegreeNodes[(*oddInDegreeNodeAmount)++] = &digraph.nodeArray[i];
+            (*higherInDegreeNodes)[(*oddInDegreeNodeAmount)++] = &digraph.nodeArray[i];
         }
     }
 
     //Realloc memory to match correct one
     Node **tempReallocArray;
-    tempReallocArray = realloc(higherInDegreeNodes, sizeof(Node *) * *oddInDegreeNodeAmount);
+    tempReallocArray = realloc(*higherInDegreeNodes, sizeof(Node *) * *oddInDegreeNodeAmount);
     if (tempReallocArray == NULL && *oddInDegreeNodeAmount != 0) {
         printf("Not enough memory for reallocation of higher in-degree nodes array");
         exit(EXIT_FAILURE);
     }
-    higherInDegreeNodes = tempReallocArray;
+    *higherInDegreeNodes = tempReallocArray;
 
-    tempReallocArray = realloc(higherOutDegreeNodes, sizeof(Node *) * *oddOutDegreeNodeAmount);
+    tempReallocArray = realloc(*higherOutDegreeNodes, sizeof(Node *) * *oddOutDegreeNodeAmount);
     if (tempReallocArray == NULL && *oddOutDegreeNodeAmount != 0) {
         printf("Not enough memory for reallocation of higher out-degree nodes array");
         exit(EXIT_FAILURE);
     }
-    higherOutDegreeNodes = tempReallocArray;
+    *higherOutDegreeNodes = tempReallocArray;
 }
 
 /**
@@ -144,7 +144,7 @@ void edmonds_johnson(Graph stronglyConnectedDigraph) {
         int oddOutDegreeNodeAmount = 0; //Amount of nodes in higherOutDegreeNodes
 
         //Construct the two arrays with the given graph and realloc to correct size
-        odd_degree_array_construction(stronglyConnectedDigraph, higherInDegreeNodes, higherOutDegreeNodes,
+        odd_degree_array_construction(stronglyConnectedDigraph, &higherInDegreeNodes, &higherOutDegreeNodes,
                                       &oddInDegreeNodeAmount,
                                       &oddOutDegreeNodeAmount);
 
