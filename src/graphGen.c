@@ -267,15 +267,15 @@ void add_random_arcs(Graph *digraph,int amountOfNodes, int amountOfArcs) {
 
     //grabs a random nodefrom and nodeto with free slots
     //if none is found after MAX_ATTEMPTS quit
-    int max_amount = amountOfArcs-digraph->amountOfArcs;
+    int maxAmount = amountOfArcs-digraph->amountOfArcs;
 
-    if (max_amount < 0) {
+    if (maxAmount < 0) {
         printf("No extra arcs has been added, total amount is %d\n",digraph->amountOfArcs);
     }
 
     int stopCounter = 0;
 
-    for (int i = 0; i < max_amount;i++) {
+    for (int i = 0; i < maxAmount;i++) {
 
         do {
             randomNodeFrom = rand()%amountOfNodes;
@@ -299,6 +299,7 @@ void add_random_arcs(Graph *digraph,int amountOfNodes, int amountOfArcs) {
             if (digraph->nodeArray[randomNodeFrom].arcsOut[a]->nodeTo->id == randomNodeTo) {
                 arcExists = true;
                 i--;
+                break;
             }
         }
 
