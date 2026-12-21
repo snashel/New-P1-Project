@@ -41,7 +41,7 @@ void lin_zhao(Graph graph){
         }
 
         // Step 4: Calculate arc values
-        Arc* unfeasibleArcPtr;
+        Arc* unfeasibleArcPtr = &graph.arcArray[0];
         for (int i = 0; i < graph.amountOfArcs; i++){
             Arc* iterArc = &graph.arcArray[i];
             // R(i,j) = min{d(i), d(t)} + R(i, j) - min{d(j), d(t)};
