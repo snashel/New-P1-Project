@@ -19,6 +19,7 @@
 #define NODE_PUSH   0.5f   // float;  Each nodes repulsion force
 #define BUTTON_SIZE 35.0f  // float;  Size of the path control buttons
 #define INFO_SIZE   30.0f  // float;  Size of information text size
+#define ZOOM_DETAIL 0.20f  // float;  At what zoom does arrows and numbers vanish.
 
 // Start index of Euler tour traversal speed and array of speeds (wl)
 // Speed is seconds wait between enumerating the Euler path visualization
@@ -34,6 +35,8 @@ static const float SPEED[] = { 2.0f, 1.5f, 1.25f, 1.0f, 0.75f, 0.5f, 0.25f, 0.10
 // Do not touch.
  
 #define SPEED_SIZE (sizeof(SPEED) / sizeof(SPEED[0]))
+#define GRAPH_CENTER (Vector2){ 0.0f, 0.0f }
+#define SCREEN_CENTER (Vector2){ GetScreenWidth() * 0.5f, GetScreenHeight() * 0.5f }
 
 typedef enum : unsigned char {
 

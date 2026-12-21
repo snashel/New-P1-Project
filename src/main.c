@@ -4,37 +4,43 @@
 #include "visualization.h"
 #include "linZhao.h"
 #include "eulerTour.h"
+#include <stdlib.h>
 
 #define NODE_AMOUNT 200
 #define EXTRA_ARC_AMOUNT 500
 
 int main(void) {
+
+    int nodeCount = 50;
+    int arcCount = 100;
+    printf("  Give node and arc count - Arc count minimum 2x node count\n  Example: 30 60\n  - ");
+    scanf(" %d %d", &nodeCount, &arcCount);
     
-    // Generate graph for edmond johnson
+    // Generate graph for edmonds % johnson
     srand(SEED);
-    Graph ejGraph = create_sc_digraph(NODE_AMOUNT, EXTRA_ARC_AMOUNT);
+    Graph ejGraph = create_sc_digraph(nodeCount, arcCount);
     printf("\n\nEdmonds & Johnson seed: %d\n", SEED);
     printGraph(ejGraph);
 
-    // Run Edmond Johnson
+    // Run Edmonds & Johnson
     edmonds_johnson(ejGraph);
     printf("\n\nEdmonds & Johnson completed\n");
 
     
-    // Generate graph for Yaxiong with a resat seed so it becomes identical
+    // Generate graph for Lin & Zhao with a reset seed, so it becomes identical
     srand(SEED);
-    Graph lzGraph = create_sc_digraph(NODE_AMOUNT, EXTRA_ARC_AMOUNT);
+    Graph lzGraph = create_sc_digraph(nodeCount, arcCount);
     printf("\n\nLin & Zhao seed: %d\n", SEED);
     printGraph(lzGraph);
     
-    // Run Yaxiong
+    // Run Lin & Zhao
     lin_zhao(lzGraph);
     printf("\n\nLin & Zhao completed\n");
 
 
     //Perform the eulerian tour and print it
     //printEulerTour(ejGraph);
-    //printEulerTour(yaxGraph);
+    //printEulerTour(lzGraph);
 
     run_visualization(init_state(&lzGraph));
 

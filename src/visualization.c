@@ -53,8 +53,8 @@ VisualState init_state(Graph *graph) {
         float randomX = ((float)rand() / (float)RAND_MAX) * 200.0f - 100.0f;
         float randomY = ((float)rand() / (float)RAND_MAX) * 200.0f - 100.0f;
 
-        x[node] = SCREEN_WIDTH  * 0.5f + randomX;
-        y[node] = SCREEN_HEIGHT * 0.5f + randomY;
+        x[node] = randomX;
+        y[node] = randomY;
         vx[node] = 1.0f;
         vy[node] = 1.0f;
     }
@@ -81,8 +81,8 @@ VisualState init_state(Graph *graph) {
 
     // Camera
     Camera2D cam;
-    cam.target = (Vector2){ SCREEN_WIDTH * 0.5f, SCREEN_HEIGHT * 0.5f };
-    cam.offset = (Vector2){ SCREEN_WIDTH * 0.5f, SCREEN_HEIGHT * 0.5f };
+    cam.target = GRAPH_CENTER;
+    cam.offset = SCREEN_CENTER;
     cam.rotation = 0.0f;
     cam.zoom = 1.0f;
 
@@ -112,22 +112,17 @@ void run_visualization(VisualState state) {
     
     EulerTour *restrict tour = &state.eulerTour;
 
+    SetConfigFlags(FLAG_WINDOW_RESIZABLE);
     InitWindow(SCREEN_WIDTH, SCREEN_HEIGHT, "P1 - Graph");
     SetTargetFPS(0);
 
     while (!WindowShouldClose()) {
 
+        if (IsKeyReleased(KEY_ENTER)) ToggleBorderlessWindowed();
+        state.cam.offset = SCREEN_CENTER;
 
         deltaTime = GetFrameTime() > 0.05f ? 0.05f : GetFrameTime();
         timer += deltaTime;
-
-        if (IsKeyReleased(KEY_ENTER)) {
-
-            ToggleFullscreen();
-            Vector2 screenCenter = { GetScreenWidth() * 0.5f, GetScreenHeight() * 0.5f };
-            state.cam.offset = screenCenter;
-            state.cam.target = screenCenter;
-        }
 
         if (totalVelocity && !state.frozen) totalVelocity = step_graph_frame(state, deltaTime * GRAPH_SPEED);
 
@@ -174,7 +169,7 @@ void run_visualization(VisualState state) {
 
         draw_nodes(state);
 
-        if (tour->index) draw_path(state);
+        if (tour->index && tour->show) draw_path(state);
 
         EndMode2D();
 
@@ -284,7 +279,6 @@ static float step_graph_frame(VisualState state, float deltaTime) {
         vy[nodeTo]   = velocityTo.y;
     }
 
-    Vector2 screenCenter = { GetScreenWidth() * 0.5f, GetScreenHeight() * 0.5f };
     float slowdown = powf(damping, deltaTime);
     float restspeedSquared = restSpeed * restSpeed;
     
@@ -295,7 +289,7 @@ static float step_graph_frame(VisualState state, float deltaTime) {
         Vector2 coords = {.x = x[node], .y = y[node]};
         Vector2 velocity = {.x = vx[node], .y = vy[node]};
 
-        Vector2 screenCenterDirection = Vector2Subtract(screenCenter, coords);
+        Vector2 screenCenterDirection = Vector2Subtract(GRAPH_CENTER, coords);
         
         velocity = Vector2Add(velocity, Vector2Scale(screenCenterDirection, gravity * deltaTime));
 
@@ -463,7 +457,7 @@ static void process_click_release(VisualState *state) {
 
         case ZOOM_OUT:
             if (CheckCollisionPointCircle(mousePoint, B_ZOOM_OUT, BUTTON_SIZE)
-                && state->cam.zoom > 0.1f) {
+                && state->cam.zoom > 0.05f) {
 
                 state->cam.zoom -= 0.05f;
             }
@@ -526,7 +520,7 @@ static void process_click_press(VisualState *state) {
     }
 }
 
-static void draw_arc(Vector2 nodeFrom, Vector2 nodeTo, Color color) {
+static void draw_arc(VisualState state, Vector2 nodeFrom, Vector2 nodeTo, Color color) {
 
     Vector2 difference = Vector2Subtract(nodeTo, nodeFrom);
     float distance = Vector2Length(difference) + 0.0001f;
@@ -540,12 +534,16 @@ static void draw_arc(Vector2 nodeFrom, Vector2 nodeTo, Color color) {
 
     DrawSplineSegmentBezierQuadratic(nodeFrom, dragPoint, nodeTo, LINE_THICK, color);
 
-    Vector2 lineMiddle = Vector2Lerp(middle, dragPoint, 0.5f);
-    Vector2 arrowBottom = Vector2Subtract(lineMiddle, Vector2Scale(direction, ARROW_SIZE));
-    Vector2 arrowLeft = Vector2Add(arrowBottom, Vector2Scale(perpendicular, ARROW_SIZE * 0.5f));
-    Vector2 arrowRight = Vector2Subtract(arrowBottom, Vector2Scale(perpendicular, ARROW_SIZE * 0.5f));
+    if (state.cam.zoom > ZOOM_DETAIL) {
 
-    DrawTriangle(lineMiddle, arrowLeft, arrowRight, color);
+        Vector2 lineMiddle = Vector2Lerp(middle, dragPoint, 0.5f);
+        Vector2 arrowBottom = Vector2Subtract(lineMiddle, Vector2Scale(direction, ARROW_SIZE));
+        Vector2 arrowLeft = Vector2Add(arrowBottom, Vector2Scale(perpendicular, ARROW_SIZE * 0.5f));
+        Vector2 arrowRight = Vector2Subtract(arrowBottom, Vector2Scale(perpendicular, ARROW_SIZE * 0.5f));
+    
+        DrawTriangle(lineMiddle, arrowLeft, arrowRight, color);
+    }
+
 }
 
 static void draw_arcs(VisualState state) {
@@ -567,7 +565,7 @@ static void draw_arcs(VisualState state) {
         Vector2 nodeFrom = {.x = x[nodeFromID], .y = y[nodeFromID]};
         Vector2 nodeTo   = {.x = x[nodeToID],   .y = y[nodeToID]};
 
-        draw_arc(nodeFrom, nodeTo, (show && visited[arc] > 0) ? GREEN : BLACK);
+        draw_arc(state, nodeFrom, nodeTo, (show && visited[arc] > 0) ? GREEN : BLACK);
     }
 }
 
@@ -581,7 +579,8 @@ static void draw_nodes(VisualState state) {
     for (unsigned int node = 0; node < amountOfNodes; node++) {
 
         DrawCircle(x[node], y[node], NODE_RADIUS, BLUE);
-        DrawText(TextFormat("%d", node), x[node] - NODE_RADIUS * 0.5f + 1.0f, y[node] - NODE_RADIUS * 0.5f + 1.0f, NUMBER_SIZE, BLACK);
+        
+        if (state.cam.zoom > ZOOM_DETAIL) DrawText(TextFormat("%d", node), x[node] - NODE_RADIUS * 0.5f + 1.0f, y[node] - NODE_RADIUS * 0.5f + 1.0f, NUMBER_SIZE, BLACK);
     }
 }
 
@@ -596,9 +595,14 @@ static void draw_path(VisualState state) {
     Vector2 nodeTo   = {.x = state.nodes.x[nodeToID], .y = state.nodes.y[nodeToID]};
 
 
-    draw_arc(nodeFrom, nodeTo, GOLD);
+    draw_arc(state, nodeFrom, nodeTo, GOLD);
     DrawCircle(nodeFrom.x, nodeFrom.y, NODE_RADIUS, RED );
     DrawCircle(nodeTo.x, nodeTo.y, NODE_RADIUS, GREEN);
-    DrawText(TextFormat("%d", nodeFromID), nodeFrom.x - NODE_RADIUS * 0.5f + 1, nodeFrom.y - NODE_RADIUS * 0.5f + 1, NUMBER_SIZE, BLACK);
-    DrawText(TextFormat("%d",  nodeToID), nodeTo.x - NODE_RADIUS * 0.5f + 1, nodeTo.y - NODE_RADIUS * 0.5f + 1, NUMBER_SIZE, BLACK);
+    
+    if (state.cam.zoom > ZOOM_DETAIL) {
+
+        DrawText(TextFormat("%d", nodeFromID), nodeFrom.x - NODE_RADIUS * 0.5f + 1, nodeFrom.y - NODE_RADIUS * 0.5f + 1, NUMBER_SIZE, BLACK);
+        DrawText(TextFormat("%d",  nodeToID), nodeTo.x - NODE_RADIUS * 0.5f + 1, nodeTo.y - NODE_RADIUS * 0.5f + 1, NUMBER_SIZE, BLACK);
+
+    }
 }
