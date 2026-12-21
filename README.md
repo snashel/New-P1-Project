@@ -50,7 +50,7 @@ cmake --build build
 ```
 And now the program can be run.
 ```
-./build/src/main
+./build/bin/main
 ```
 ### Using CLion:
 Open in CLion.\
