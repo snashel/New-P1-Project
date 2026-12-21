@@ -184,7 +184,7 @@ void run_visualization(VisualState state) {
         DrawText("R", B_RESET.x - BUTTON_SIZE, B_RESET.y - BUTTON_SIZE, BUTTON_SIZE * 2.0f, BLACK);
 
         DrawCircle(SIDE_CONTROLS.x, SIDE_CONTROLS.y, BUTTON_SIZE, tour->show == true ? GREEN : RED);
-        DrawText(TextFormat("%.3f s", SPEED[tour->speed]), SIDE_CONTROLS.x + (5.0f + BUTTON_SIZE), SIDE_CONTROLS.y - INFO_SIZE * 0.5f, INFO_SIZE, BLACK);
+        DrawText(TextFormat("%.4f s", SPEED[tour->speed]), SIDE_CONTROLS.x + (5.0f + BUTTON_SIZE), SIDE_CONTROLS.y - INFO_SIZE * 0.5f, INFO_SIZE, BLACK);
         DrawTriangle(B_INCREASE_T, B_INCREASE_L, B_INCREASE_R, BLACK);
         DrawTriangle(B_DECREASE_R, B_DECREASE_T, B_DECREASE_L, BLACK);
 
