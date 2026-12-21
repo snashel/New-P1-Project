@@ -34,7 +34,7 @@ gcc main.c dijkstra.c edmondsJohnson.c eulerTour.c functions.c graphGen.c linZha
 ```
 Now ```main.exe``` is built and ready.
 ### Using CMake:
-Make sure CMake is installed.\
+Make sure [CMake](https://cmake.org/download/) and [gcc](https://gcc.gnu.org/install/) (or another C compiler) is installed.\
 Open terminal and cd into the project directory ```/New-P1-Project/```\
 Generate the build folder.
 ```
